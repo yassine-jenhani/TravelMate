@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Public catalog: read-only for signed-in users
+    match /destinations/{id} { allow read: if signedIn(); allow write: if false; }
+    match /activities/{id}   { allow read: if signedIn(); allow write: if false; }
+
+    match /trips/{id} {
+      allow create: if isOwner(request.resource.data.userId);
+      allow read, update, delete: if isOwner(resource.data.userId);
+    }
+
+    match /favorites/{id} {
+      allow create: if isOwner(request.resource.data.userId);
+      allow read, delete: if isOwner(resource.data.userId);
+    }
+
+    match /reservations/{id} {
+      allow create: if isOwner(request.resource.data.userId)
+                    && request.resource.data.status == 'PENDING';
+      allow read: if isOwner(resource.data.userId);
+      // The user may only cancel; confirmation is done by the Cloud Function
+      allow update: if isOwner(resource.data.userId)
+                    && request.resource.data.status == 'CANCELLED';
+    }
+
+    match /notifications/{id} {
+      allow read, delete: if isOwner(resource.data.userId);
+      // The user may only mark as read; creation is done by the Cloud Function
+      allow update: if isOwner(resource.data.userId)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow create: if false;
+    }
+  }
+}
