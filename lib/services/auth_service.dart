@@ -1,0 +1,144 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
+/// A clean error that the UI can show without exposing raw Firebase exceptions.
+class AuthFailure implements Exception {
+  final String code;
+  final String message;
+  const AuthFailure(this.code, this.message);
+
+  @override
+  String toString() => message;
+}
+
+class AuthService {
+  AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
+      : _auth = auth ?? FirebaseAuth.instance,
+        _db = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _db;
+  bool _googleInitialized = false;
+
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
+  User? get currentUser => _auth.currentUser;
+
+  // ---------- Email / password ----------
+
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final cred = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      await cred.user!.updateDisplayName(name.trim());
+      await _createUserDocument(cred.user!, name: name.trim());
+    } on FirebaseAuthException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  Future<void> signIn({required String email, required String password}) async {
+    try {
+      await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  // ---------- Google (google_sign_in 7.x API) ----------
+
+  Future<void> signInWithGoogle() async {
+    try {
+      if (!_googleInitialized) {
+        await GoogleSignIn.instance.initialize();
+        _googleInitialized = true;
+      }
+      final account = await GoogleSignIn.instance.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw const AuthFailure('google-no-token', 'Google sign-in failed. Please try again.');
+      }
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      final result = await _auth.signInWithCredential(credential);
+      await _createUserDocument(result.user!, name: result.user!.displayName ?? '');
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const AuthFailure('cancelled', 'Sign-in was cancelled.');
+      }
+      throw const AuthFailure('google-error', 'Google sign-in failed. Please try again.');
+    } on FirebaseAuthException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  // ---------- Sign out ----------
+
+  Future<void> signOut() async {
+    try {
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {
+      // Not signed in with Google, nothing to do.
+    }
+    await _auth.signOut();
+  }
+
+  // ---------- Firestore profile ----------
+
+  /// Creates users/{uid} only the first time (so Google re-logins don't overwrite preferences).
+  Future<void> _createUserDocument(User user, {required String name}) async {
+    final ref = _db.collection('users').doc(user.uid);
+    final snap = await ref.get();
+    if (snap.exists) return;
+    await ref.set({
+      'uid': user.uid,
+      'name': name,
+      'email': user.email ?? '',
+      'photoUrl': user.photoURL ?? '',
+      'preferredLanguage': 'en',
+      'themeMode': 'light',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // ---------- Error mapping ----------
+
+  AuthFailure _mapError(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'email-already-in-use':
+        return AuthFailure(e.code, 'This email is already registered.');
+      case 'invalid-email':
+        return AuthFailure(e.code, 'The email address is not valid.');
+      case 'weak-password':
+        return AuthFailure(e.code, 'The password is too weak.');
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+        return AuthFailure(e.code, 'Incorrect email or password.');
+      case 'user-disabled':
+        return AuthFailure(e.code, 'This account has been disabled.');
+      case 'too-many-requests':
+        return AuthFailure(e.code, 'Too many attempts. Please try again later.');
+      case 'network-request-failed':
+        return AuthFailure(e.code, 'Network error. Check your connection and retry.');
+      default:
+        return AuthFailure(e.code, 'Something went wrong. Please try again.');
+    }
+  }
+}
