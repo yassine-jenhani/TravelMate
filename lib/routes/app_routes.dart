@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/welcome/welcome.dart';
+import '../screens/auth/register_screen.dart';
 
 class AppRoutes {
   static const splash = '/';
@@ -13,7 +14,7 @@ class AppRoutes {
     welcome: (_) => const WelcomeScreen(),
     // Temporary placeholders, replaced when we build the real screens
     login: (_) => const _Placeholder('Login'),
-    register: (_) => const _Placeholder('Register'),
+    register: (_) => const RegisterScreen(),
   };
 }
 

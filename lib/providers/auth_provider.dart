@@ -55,8 +55,14 @@ class AuthProvider extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
-  }) =>
-      _run(() => _service.register(name: name, email: email, password: password));
+  }) async {
+    final ok = await _run(() async {
+      await _service.register(name: name, email: email, password: password);
+      await _service.signOut();
+    }, loadsProfile: false);
+    if (ok) _clearSession(); // make sure no stale state remains
+    return ok;
+  }
 
   Future<bool> signIn({required String email, required String password}) =>
       _run(() => _service.signIn(email: email, password: password));

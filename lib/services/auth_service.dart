@@ -33,8 +33,9 @@ class AuthService {
     required String email,
     required String password,
   }) async {
+    UserCredential? cred;
     try {
-      final cred = await _auth.createUserWithEmailAndPassword(
+      cred = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
@@ -42,6 +43,9 @@ class AuthService {
       await _createUserDocument(cred.user!, name: name.trim());
     } on FirebaseAuthException catch (e) {
       throw _mapError(e);
+    } catch (_) {
+      await cred?.user?.delete().catchError((_) {});
+      rethrow;
     }
   }
 
