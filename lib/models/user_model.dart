@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'model_utils.dart';
+import 'user_role.dart';
 
 class UserModel {
   final String uid;
@@ -8,6 +9,7 @@ class UserModel {
   final String photoUrl;
   final String preferredLanguage; // fr | en | ar
   final String themeMode; // light | dark | system
+  final UserRole role;
   final DateTime? createdAt;
 
   const UserModel({
@@ -17,6 +19,7 @@ class UserModel {
     this.photoUrl = '',
     this.preferredLanguage = 'en',
     this.themeMode = 'light',
+    this.role = UserRole.traveler,
     this.createdAt,
   });
 
@@ -29,11 +32,13 @@ class UserModel {
       photoUrl: parseString(d['photoUrl']),
       preferredLanguage: d['preferredLanguage'] ?? 'en',
       themeMode: d['themeMode'] ?? 'light',
+      role: UserRole.fromValue(d['role'] as String?),
       createdAt: parseDate(d['createdAt']),
     );
   }
 
-  /// Only the fields the user can edit (used by the profile form and settings).
+  /// Only the fields the user can edit. The role is deliberately excluded:
+  /// it can never be changed from the profile or settings forms.
   Map<String, dynamic> toUpdateMap() => {
     'name': name,
     'photoUrl': photoUrl,
@@ -54,6 +59,7 @@ class UserModel {
         photoUrl: photoUrl ?? this.photoUrl,
         preferredLanguage: preferredLanguage ?? this.preferredLanguage,
         themeMode: themeMode ?? this.themeMode,
+        role: role, // not editable through copyWith
         createdAt: createdAt,
       );
 }

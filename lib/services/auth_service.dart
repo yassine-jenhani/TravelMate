@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-/// A clean error that the UI can show without exposing raw Firebase exceptions.
+import '../models/user_model.dart';
+import '../models/user_role.dart';
+
 class AuthFailure implements Exception {
   final String code;
   final String message;
@@ -73,16 +75,19 @@ class AuthService {
       final account = await GoogleSignIn.instance.authenticate();
       final idToken = account.authentication.idToken;
       if (idToken == null) {
-        throw const AuthFailure('google-no-token', 'Google sign-in failed. Please try again.');
+        throw const AuthFailure(
+            'google-no-token', 'Google sign-in failed. Please try again.');
       }
       final credential = GoogleAuthProvider.credential(idToken: idToken);
       final result = await _auth.signInWithCredential(credential);
-      await _createUserDocument(result.user!, name: result.user!.displayName ?? '');
+      await _createUserDocument(result.user!,
+          name: result.user!.displayName ?? '');
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthFailure('cancelled', 'Sign-in was cancelled.');
       }
-      throw const AuthFailure('google-error', 'Google sign-in failed. Please try again.');
+      throw const AuthFailure(
+          'google-error', 'Google sign-in failed. Please try again.');
     } on FirebaseAuthException catch (e) {
       throw _mapError(e);
     }
@@ -94,14 +99,36 @@ class AuthService {
     try {
       await GoogleSignIn.instance.signOut();
     } catch (_) {
-      // Not signed in with Google, nothing to do.
+      // Not signed in with Google: nothing to do.
     }
     await _auth.signOut();
   }
 
-  // ---------- Firestore profile ----------
+  // ---------- Profile ----------
 
-  /// Creates users/{uid} only the first time (so Google re-logins don't overwrite preferences).
+  /// Loads users/{uid}. If the document does not exist (Google accounts, or
+  /// accounts created before profiles existed), it is created as a traveler.
+  Future<UserModel> fetchOrCreateProfile(User user) async {
+    final ref = _db.collection('users').doc(user.uid);
+    var snap = await ref.get();
+    if (!snap.exists) {
+      await _createUserDocument(user, name: user.displayName ?? '');
+      snap = await ref.get();
+    }
+    return UserModel.fromFirestore(snap);
+  }
+
+  /// The role stored in the Auth token (set by the seeder / Cloud Functions).
+  /// Returns null when the account has no role claim, e.g. a normal traveler.
+  Future<UserRole?> getClaimRole(User user) async {
+    final result = await user.getIdTokenResult();
+    final value = result.claims?['role'];
+    return value is String ? UserRole.fromValue(value) : null;
+  }
+
+  /// Creates users/{uid} only the first time, so a returning Google user
+  /// never overwrites saved preferences. Always created as a traveler:
+  /// the Security Rules reject any other role from the client.
   Future<void> _createUserDocument(User user, {required String name}) async {
     final ref = _db.collection('users').doc(user.uid);
     final snap = await ref.get();
@@ -113,6 +140,7 @@ class AuthService {
       'photoUrl': user.photoURL ?? '',
       'preferredLanguage': 'en',
       'themeMode': 'light',
+      'role': UserRole.traveler.value,
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
@@ -136,7 +164,8 @@ class AuthService {
       case 'too-many-requests':
         return AuthFailure(e.code, 'Too many attempts. Please try again later.');
       case 'network-request-failed':
-        return AuthFailure(e.code, 'Network error. Check your connection and retry.');
+        return AuthFailure(
+            e.code, 'Network error. Check your connection and retry.');
       default:
         return AuthFailure(e.code, 'Something went wrong. Please try again.');
     }
