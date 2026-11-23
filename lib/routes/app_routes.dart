@@ -9,20 +9,70 @@ import '../screens/splash/splash_screen.dart';
 import '../screens/welcome/welcome_screen.dart';
 
 class AppRoutes {
+  
+  // ---------- Public ----------
   static const splash = '/';
   static const welcome = '/welcome';
   static const login = '/login';
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
 
-  // One landing route per interface
-  static const home = '/home'; // traveler
-  static const adminDashboard = '/admin'; // admin AND super admin
-  static const providerDashboard = '/provider';
+  // ---------- Traveler ----------
+  static const home = '/home';
+  static const myTrips = '/my-trips';
+  static const myReservations = '/my-reservations';
 
-  // Admin area
+  // ---------- Provider ----------
+  static const providerDashboard = '/provider';
+  static const providerDestinations = '/provider/destinations';
+  static const providerActivities = '/provider/activities';
+  static const providerReservations = '/provider/reservations';
+
+  // ---------- Admin area (admin AND super admin share the dashboard) ----------
+  static const adminDashboard = '/admin';
+  static const adminTravelers = '/admin/travelers'; // admin + super admin
   static const adminProviders = '/admin/providers'; // admin + super admin
   static const adminAdmins = '/admin/admins'; // super admin only
+
+  // ---------- Shared by several roles ----------
+  static const notifications = '/notifications';
+  static const profile = '/profile';
+  static const settings = '/settings';
+  static const help = '/help';
+
+  // ---------- Who can open what (single source of truth) ----------
+  static const _everyone = <UserRole>{
+    UserRole.traveler,
+    UserRole.destinationProvider,
+    UserRole.admin,
+    UserRole.superAdmin,
+  };
+  static const _admins = <UserRole>{UserRole.admin, UserRole.superAdmin};
+
+  static const Map<String, Set<UserRole>> access = {
+    home: {UserRole.traveler},
+    myTrips: {UserRole.traveler},
+    myReservations: {UserRole.traveler},
+
+    providerDashboard: {UserRole.destinationProvider},
+    providerDestinations: {UserRole.destinationProvider},
+    providerActivities: {UserRole.destinationProvider},
+    providerReservations: {UserRole.destinationProvider},
+
+    adminDashboard: _admins,
+    adminTravelers: _admins,
+    adminProviders: _admins,
+    adminAdmins: {UserRole.superAdmin},
+
+    notifications: {UserRole.traveler, UserRole.destinationProvider},
+    profile: _everyone,
+    settings: _everyone,
+    help: _everyone,
+  };
+
+  /// Routes missing from [access] (splash, welcome, login...) are public.
+  static bool canAccess(String route, UserRole role) =>
+      access[route]?.contains(role) ?? true;
 
   /// Where each role lands after signing in (or when a session is restored).
   static String routeForRole(UserRole role) => switch (role) {
@@ -38,14 +88,39 @@ class AppRoutes {
     register: (_) => const RegisterScreen(),
     forgotPassword: (_) => const _Placeholder('Forgot password'),
 
-    home: (_) => const RolePlaceholderScreen(
-        title: 'Traveler Home', icon: Icons.home_rounded),
-    providerDashboard: (_) => const RolePlaceholderScreen(
-        title: 'Provider Dashboard', icon: Icons.storefront_rounded),
-
+    // Real screen
     adminDashboard: (_) => const AdminDashboardScreen(),
-    adminProviders: (_) => const _Placeholder('Destination providers'),
-    adminAdmins: (_) => const _Placeholder('Manage admins'),
+
+    // Temporary screens (each one already has the drawer), replaced one by one
+    home: (_) => const RolePlaceholderScreen(title: 'Home', icon: Icons.home_rounded),
+    myTrips: (_) => const RolePlaceholderScreen(title: 'My Trips', icon: Icons.luggage_rounded),
+    myReservations: (_) => const RolePlaceholderScreen(
+        title: 'My Reservations', icon: Icons.confirmation_number_outlined),
+
+    providerDashboard: (_) => const RolePlaceholderScreen(
+        title: 'Provider Dashboard', icon: Icons.dashboard_rounded),
+    providerDestinations: (_) => const RolePlaceholderScreen(
+        title: 'My Destinations', icon: Icons.place_outlined),
+    providerActivities: (_) => const RolePlaceholderScreen(
+        title: 'My Activities', icon: Icons.hiking_rounded),
+    providerReservations: (_) => const RolePlaceholderScreen(
+        title: 'Reservations', icon: Icons.event_available_outlined),
+
+    adminTravelers: (_) => const RolePlaceholderScreen(
+        title: 'Travelers', icon: Icons.groups_outlined),
+    adminProviders: (_) => const RolePlaceholderScreen(
+        title: 'Destination providers', icon: Icons.storefront_outlined),
+    adminAdmins: (_) => const RolePlaceholderScreen(
+        title: 'Manage admins', icon: Icons.admin_panel_settings_outlined),
+
+    notifications: (_) => const RolePlaceholderScreen(
+        title: 'Notifications', icon: Icons.notifications_none_rounded),
+    profile: (_) =>
+    const RolePlaceholderScreen(title: 'Profile', icon: Icons.person_outline),
+    settings: (_) => const RolePlaceholderScreen(
+        title: 'Settings', icon: Icons.settings_outlined),
+    help: (_) => const RolePlaceholderScreen(
+        title: 'Help & Support', icon: Icons.help_outline_rounded),
   };
 }
 
@@ -54,6 +129,8 @@ class _Placeholder extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) =>
-      Scaffold(appBar: AppBar(title: Text(title)), body: Center(child: Text(title)));
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: Center(child: Text(title)),
+  );
 }

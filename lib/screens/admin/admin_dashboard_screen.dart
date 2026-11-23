@@ -4,17 +4,10 @@ import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../routes/app_routes.dart';
+import '../../widgets/app_drawer.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
-
-  Future<void> _signOut(BuildContext context) async {
-    await context.read<AuthProvider>().signOut();
-    if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(
-          context, AppRoutes.welcome, (_) => false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +23,12 @@ class AdminDashboardScreen extends StatelessWidget {
         subtitle: 'Add and manage providers',
         route: AppRoutes.adminProviders,
       ),
+      _DashboardAction(
+        icon: Icons.groups_outlined,
+        title: 'Travelers',
+        subtitle: 'View registered travelers',
+        route: AppRoutes.adminTravelers,
+      ),
       // Buttons only the super admin sees
       if (isSuper)
         _DashboardAction(
@@ -43,17 +42,8 @@ class AdminDashboardScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Dashboard'),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: () => _signOut(context),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Dashboard')),
+      drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
