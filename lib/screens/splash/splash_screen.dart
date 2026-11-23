@@ -1,6 +1,8 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
+import '../../providers/auth_provider.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/app_logo.dart';
 
@@ -13,7 +15,6 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   bool _visible = false;
-  Timer? _timer;
 
   @override
   void initState() {
@@ -22,19 +23,26 @@ class _SplashScreenState extends State<SplashScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _visible = true);
     });
-    _timer = Timer(const Duration(milliseconds: 2500), _goNext);
+    _bootstrap();
   }
 
-  void _goNext() {
+  Future<void> _bootstrap() async {
+    final auth = context.read<AuthProvider>();
+
+    // Minimum branding time
+    await Future.delayed(const Duration(milliseconds: 2000));
+
+    // Wait until Firebase has told us whether a session exists
+    final deadline = DateTime.now().add(const Duration(seconds: 6));
+    while (mounted && auth.isInitializing && DateTime.now().isBefore(deadline)) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
     if (!mounted) return;
-    // TODO (auth step): if FirebaseAuth.instance.currentUser != null -> Home
-    Navigator.pushReplacementNamed(context, AppRoutes.welcome);
-  }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+    final target = auth.isAuthenticated
+        ? AppRoutes.routeForRole(auth.role)
+        : AppRoutes.welcome;
+    Navigator.pushReplacementNamed(context, target);
   }
 
   @override
@@ -89,7 +97,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 width: 120,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
+                  child: const LinearProgressIndicator(
                     minHeight: 4,
                     color: AppColors.accent,
                     backgroundColor: Colors.white24,
@@ -97,8 +105,13 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text('v1.0',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+              Text(
+                'v1.0',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 12,
+                ),
+              ),
               const SizedBox(height: 32),
             ],
           ),

@@ -1,6 +1,7 @@
 /**
  * Creates the single super_admin account if none exists yet.
- * Safe to run several times: if a super_admin already exists, nothing happens.
+ * Safe to run several times: if a live super_admin already exists, nothing happens.
+ * Leftovers whose Auth account was deleted by hand are cleaned up automatically.
  *
  * Required environment variables:
  *   GOOGLE_APPLICATION_CREDENTIALS  path to the service account JSON key
@@ -46,26 +47,55 @@ const db = getFirestore();
 // even if the script is run twice at the same time.
 const lockRef = db.collection('meta').doc('superAdmin');
 
+async function accountExists(uid) {
+  try {
+    await auth.getUser(uid);
+    return true;
+  } catch (e) {
+    if (e.code === 'auth/user-not-found') return false;
+    throw e;
+  }
+}
+
 async function main() {
-  // 1. Is there already a super admin? (lock document OR any user with the role)
   const [lock, existing] = await Promise.all([
     lockRef.get(),
     db.collection('users').where('role', '==', ROLES.superAdmin).limit(2).get(),
   ]);
 
-  if (existing.size > 1) {
+  // 1. Ignore (and clean up) leftovers whose Auth account no longer exists
+  let lockActive = lock.exists;
+  if (lockActive && !(await accountExists(lock.data().uid))) {
+    console.log('Removing a stale lock (its account no longer exists).');
+    await lockRef.delete();
+    lockActive = false;
+  }
+
+  const liveAdmins = [];
+  for (const doc of existing.docs) {
+    if (await accountExists(doc.id)) {
+      liveAdmins.push(doc);
+    } else {
+      console.log(`Removing a stale profile (${doc.id}): its account no longer exists.`);
+      await doc.ref.delete();
+    }
+  }
+
+  // 2. Is there still a live super admin?
+  if (liveAdmins.length > 1) {
     console.warn(
       'WARNING: more than one super_admin found. Nothing was changed, please review manually.'
     );
     return;
   }
-  if (lock.exists || existing.size === 1) {
-    const who = existing.size === 1 ? existing.docs[0].data().email : lock.data().email;
+  if (lockActive || liveAdmins.length === 1) {
+    const who =
+      liveAdmins.length === 1 ? liveAdmins[0].data().email : lock.data().email;
     console.log(`A super_admin already exists (${who}). Nothing to do.`);
     return;
   }
 
-  // 2. None exists: make sure the email is not already used by another account
+  // 3. None exists: make sure the email is not already used by another account
   try {
     await auth.getUserByEmail(email);
     console.error(
@@ -77,7 +107,7 @@ async function main() {
     if (e.code !== 'auth/user-not-found') throw e;
   }
 
-  // 3. Create the Auth account
+  // 4. Create the Auth account
   const user = await auth.createUser({
     email,
     password,
@@ -86,10 +116,10 @@ async function main() {
   });
 
   try {
-    // 4. Custom claim, read by the Firestore Security Rules
+    // 5. Custom claim, read by the Firestore Security Rules
     await auth.setCustomUserClaims(user.uid, { role: ROLES.superAdmin });
 
-    // 5. Write the lock and the profile together.
+    // 6. Write the lock and the profile together.
     //    batch.create() fails if the lock already exists.
     const batch = db.batch();
     batch.create(lockRef, {
