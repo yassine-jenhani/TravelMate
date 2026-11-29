@@ -64,6 +64,7 @@ class AuthService {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') return;
       throw _mapError(e);
     }
   }

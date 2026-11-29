@@ -16,6 +16,7 @@ import '../screens/auth/register_screen.dart';
 import '../screens/common/role_placeholder_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/welcome/welcome_screen.dart';
+import '../screens/auth/forgot_password_screen.dart';
 
 class AppRoutes {
   // ---------- Public ----------
@@ -125,10 +126,10 @@ class AppRoutes {
   static final Map<String, WidgetBuilder> routes = {
     // Public
     splash: (_) => const SplashScreen(),
+    forgotPassword: (_) => const ForgotPasswordScreen(),
     welcome: (_) => const WelcomeScreen(),
     login: (_) => const LoginScreen(),
     register: (_) => const RegisterScreen(),
-    forgotPassword: (_) => const _Placeholder('Forgot password'),
 
     // Admin area: real screens
     adminDashboard: (_) => const AdminDashboardScreen(),

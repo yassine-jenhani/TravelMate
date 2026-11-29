@@ -161,7 +161,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: loading
                           ? null
                           : () => Navigator.pushNamed(
-                          context, AppRoutes.forgotPassword),
+                        context,
+                        AppRoutes.forgotPassword,
+                        arguments: _emailCtrl.text.trim(),
+                      ),
                       child: const Text('Forgot password?'),
                     ),
                   ),
