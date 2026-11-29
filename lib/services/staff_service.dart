@@ -21,6 +21,7 @@ class StaffEmailFailure extends StaffFailure {
   const StaffEmailFailure(super.message);
 }
 
+/// Everything about staff accounts (admins and destination providers).
 class StaffService {
   StaffService({FirebaseFirestore? firestore, FirebaseAuth? auth})
       : _db = firestore ?? FirebaseFirestore.instance,
@@ -31,12 +32,17 @@ class StaffService {
 
   // ---------- Read ----------
 
-  /// Live list of admins (deleted ones are hidden), sorted by name.
+  Stream<List<UserModel>> watchAdmins() => _watchByRole(UserRole.admin);
+
+  Stream<List<UserModel>> watchProviders() =>
+      _watchByRole(UserRole.destinationProvider);
+
+  /// Live list for one role (deleted accounts are hidden), sorted by name.
   /// Sorting happens here so no Firestore composite index is needed.
-  Stream<List<UserModel>> watchAdmins() {
+  Stream<List<UserModel>> _watchByRole(UserRole role) {
     return _db
         .collection('users')
-        .where('role', isEqualTo: UserRole.admin.value)
+        .where('role', isEqualTo: role.value)
         .snapshots()
         .map((snap) {
       final list = snap.docs
@@ -55,7 +61,8 @@ class StaffService {
       .snapshots()
       .map((d) => d.exists ? UserModel.fromFirestore(d) : null);
 
-  /// Display name of a user (used for "Created by"); "—" when unknown.
+  /// Display name of a user (used for "Created by"); "—" when unknown
+  /// or when the rules do not allow reading that profile.
   Future<String> fetchName(String uid) async {
     if (uid.isEmpty) return '—';
     try {
@@ -67,6 +74,22 @@ class StaffService {
     }
   }
 
+  // ---------- Status changes (admins and providers) ----------
+
+  /// Deactivate or reactivate an account.
+  Future<void> setActive(String uid, bool active) => _guard<void>(
+          () => _db.collection('users').doc(uid).update({'isActive': active}));
+
+  /// "Delete": the account is disabled and hidden, never erased.
+  /// Adding the same email again restores it.
+  Future<void> softDelete(String uid) =>
+      _guard<void>(() => _db.collection('users').doc(uid).update({
+        'isDeleted': true,
+        'isActive': false,
+        'deletedAt': FieldValue.serverTimestamp(),
+        'deletedBy': _auth.currentUser?.uid,
+      }));
+
   /// Sends a "choose a new password" email.
   Future<void> resendPasswordEmail(String email) async {
     try {
@@ -76,21 +99,6 @@ class StaffService {
     }
   }
 
-  // ---------- Status changes (used for admins now, providers later) ----------
-
-  /// Deactivate or reactivate an account.
-  Future<void> setActive(String uid, bool active) =>
-      _db.collection('users').doc(uid).update({'isActive': active});
-
-  /// "Delete": the account is disabled and hidden, never erased.
-  /// Adding the same email again restores it.
-  Future<void> softDelete(String uid) => _db.collection('users').doc(uid).update({
-    'isDeleted': true,
-    'isActive': false,
-    'deletedAt': FieldValue.serverTimestamp(),
-    'deletedBy': _auth.currentUser?.uid,
-  });
-
   // ---------- Create ----------
 
   /// Returns true when a previously deleted admin was restored,
@@ -98,35 +106,10 @@ class StaffService {
   Future<bool> createAdmin({required String name, required String email}) =>
       _guard(() => _createStaff(role: UserRole.admin, name: name, email: email));
 
-  /// Turns any unexpected error into a readable StaffFailure and prints the
-  /// real cause in the debug console.
-  Future<T> _guard<T>(Future<T> Function() action) async {
-    try {
-      return await action();
-    } on StaffFailure {
-      rethrow;
-    } on FirebaseException catch (e, st) {
-      debugPrint('StaffService error: [${e.plugin}/${e.code}] ${e.message}\n$st');
-      throw StaffFailure(_firebaseMessage(e));
-    } catch (e, st) {
-      debugPrint('StaffService error: $e\n$st');
-      throw const StaffFailure('Could not complete the action. Please try again.');
-    }
-  }
-
-  String _firebaseMessage(FirebaseException e) {
-    switch (e.code) {
-      case 'permission-denied':
-        return 'Permission denied. Check that the latest Firestore rules are published.';
-      case 'unavailable':
-      case 'network-request-failed':
-        return 'Network error. Check your connection and retry.';
-      default:
-        return 'Could not complete the action (${e.plugin}/${e.code}).';
-    }
-  }
-
-  // Later: createProvider(...) => _createStaff(role: UserRole.destinationProvider, ...)
+  /// Same for destination providers.
+  Future<bool> createProvider({required String name, required String email}) =>
+      _guard(() => _createStaff(
+          role: UserRole.destinationProvider, name: name, email: email));
 
   Future<bool> _createStaff({
     required UserRole role,
@@ -136,20 +119,20 @@ class StaffService {
     final cleanEmail = email.trim().toLowerCase();
     final cleanName = name.trim();
 
-    // 1. Is this email already known?
+    // 1. Was an account of THIS role already created with this email?
+    //    The query is limited to one role on purpose: a plain admin is only
+    //    allowed to read providers and travelers, never other admins.
+    //    An email used by any other role is caught by Firebase Auth below.
     final existing = await _db
         .collection('users')
+        .where('role', isEqualTo: role.value)
         .where('email', isEqualTo: cleanEmail)
         .limit(1)
         .get();
 
     if (existing.docs.isNotEmpty) {
       final doc = existing.docs.first;
-      final data = doc.data();
-      final sameRole = data['role'] == role.value;
-      final wasDeleted = data['isDeleted'] == true;
-
-      if (sameRole && wasDeleted) {
+      if (doc.data()['isDeleted'] == true) {
         // Restore a previously deleted account
         await doc.reference.update({
           'name': cleanName,
@@ -175,7 +158,7 @@ class StaffService {
       );
       await cred.user!.updateDisplayName(cleanName);
 
-      // 3. Profile document, written by the super admin (allowed by the rules)
+      // 3. Profile document, written by the admin (allowed by the rules)
       await _db.collection('users').doc(cred.user!.uid).set({
         'uid': cred.user!.uid,
         'name': cleanName,
@@ -191,10 +174,12 @@ class StaffService {
       });
     } on FirebaseAuthException catch (e) {
       throw StaffFailure(_authMessage(e));
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('StaffService create error: $e\n$st');
       // Never leave a login without a profile: it could later be mistaken
       // for a traveler account.
       await cred?.user?.delete().catchError((_) {});
+      if (e is FirebaseException) throw StaffFailure(_firebaseMessage(e));
       throw const StaffFailure('Could not create the account. Please try again.');
     } finally {
       await secondaryAuth.signOut();
@@ -206,6 +191,22 @@ class StaffService {
   }
 
   // ---------- Helpers ----------
+
+  /// Turns any unexpected error into a readable StaffFailure and prints the
+  /// real cause in the debug console.
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on StaffFailure {
+      rethrow;
+    } on FirebaseException catch (e, st) {
+      debugPrint('StaffService error: [${e.plugin}/${e.code}] ${e.message}\n$st');
+      throw StaffFailure(_firebaseMessage(e));
+    } catch (e, st) {
+      debugPrint('StaffService error: $e\n$st');
+      throw const StaffFailure('Could not complete the action. Please try again.');
+    }
+  }
 
   Future<void> _sendPasswordEmail(String email, {required bool restored}) async {
     try {
@@ -239,13 +240,25 @@ class StaffService {
   String _authMessage(FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use':
-        return 'This email already has a login in Firebase. Use another email.';
+        return 'This email is already used by another account.';
       case 'invalid-email':
         return 'The email address is not valid.';
       case 'network-request-failed':
         return 'Network error. Check your connection and retry.';
       default:
         return 'Could not create the account. Please try again.';
+    }
+  }
+
+  String _firebaseMessage(FirebaseException e) {
+    switch (e.code) {
+      case 'permission-denied':
+        return 'Permission denied. Check that the latest Firestore rules are published.';
+      case 'unavailable':
+      case 'network-request-failed':
+        return 'Network error. Check your connection and retry.';
+      default:
+        return 'Could not complete the action (${e.plugin}/${e.code}).';
     }
   }
 }

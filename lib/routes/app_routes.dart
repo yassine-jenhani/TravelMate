@@ -10,6 +10,9 @@ import '../screens/auth/register_screen.dart';
 import '../screens/common/role_placeholder_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/welcome/welcome_screen.dart';
+import '../screens/admin/add_provider_screen.dart';
+import '../screens/admin/manage_providers_screen.dart';
+import '../screens/admin/provider_details_screen.dart';
 
 class AppRoutes {
   // ---------- Public ----------
@@ -37,6 +40,8 @@ class AppRoutes {
   static const adminAdmins = '/admin/admins'; // super admin only
   static const adminAdminsNew = '/admin/admins/new'; // super admin only
   static const adminAdminDetails = '/admin/admins/details'; // super admin only
+  static const adminProvidersNew = '/admin/providers/new'; // admin + super admin
+  static const adminProviderDetails = '/admin/providers/details'; // admin + super admin
 
   // ---------- Shared by several roles ----------
   static const notifications = '/notifications';
@@ -70,6 +75,8 @@ class AppRoutes {
     adminAdmins: _superOnly,
     adminAdminsNew: _superOnly,
     adminAdminDetails: _superOnly,
+    adminProvidersNew: _admins,
+    adminProviderDetails: _admins,
 
     notifications: {UserRole.traveler, UserRole.destinationProvider},
     profile: _everyone,
@@ -105,6 +112,13 @@ class AppRoutes {
       if (uid is! String) return const _Placeholder('Admin not found');
       return AdminDetailsScreen(uid: uid);
     },
+    adminProviders: (_) => const ManageProvidersScreen(),
+    adminProvidersNew: (_) => const AddProviderScreen(),
+    adminProviderDetails: (context) {
+      final uid = ModalRoute.of(context)?.settings.arguments;
+      if (uid is! String) return const _Placeholder('Provider not found');
+      return ProviderDetailsScreen(uid: uid);
+    },
 
     // Temporary screens (each one already has the drawer), replaced one by one
     home: (_) => const RolePlaceholderScreen(
@@ -125,8 +139,6 @@ class AppRoutes {
 
     adminTravelers: (_) => const RolePlaceholderScreen(
         title: 'Travelers', icon: Icons.groups_outlined),
-    adminProviders: (_) => const RolePlaceholderScreen(
-        title: 'Destination providers', icon: Icons.storefront_outlined),
 
     notifications: (_) => const RolePlaceholderScreen(
         title: 'Notifications', icon: Icons.notifications_none_rounded),
