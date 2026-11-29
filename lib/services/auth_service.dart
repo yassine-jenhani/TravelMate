@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models/user_model.dart';
 import '../models/user_role.dart';
@@ -18,6 +19,8 @@ class AuthService {
   AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
       : _auth = auth ?? FirebaseAuth.instance,
         _db = firestore ?? FirebaseFirestore.instance;
+
+  static const _webClientId = '';
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
@@ -74,7 +77,9 @@ class AuthService {
   Future<void> signInWithGoogle() async {
     try {
       if (!_googleInitialized) {
-        await GoogleSignIn.instance.initialize();
+        await GoogleSignIn.instance.initialize(
+          serverClientId: _webClientId.isEmpty ? null : _webClientId,
+        );
         _googleInitialized = true;
       }
       final account = await GoogleSignIn.instance.authenticate();
@@ -83,16 +88,33 @@ class AuthService {
         throw const AuthFailure(
             'google-no-token', 'Google sign-in failed. Please try again.');
       }
+
       final credential = GoogleAuthProvider.credential(idToken: idToken);
       final result = await _auth.signInWithCredential(credential);
-      await _createUserDocument(result.user!,
-          name: result.user!.displayName ?? '');
+
+      try {
+        await _createUserDocument(result.user!,
+            name: result.user!.displayName ?? '');
+      } catch (_) {
+        // Never stay signed in without a profile.
+        await signOut();
+        throw const AuthFailure(
+            'profile', 'Could not create your profile. Please try again.');
+      }
     } on GoogleSignInException catch (e) {
+      // The real reason goes to the debug console.
+      debugPrint('Google sign-in: ${e.code.name} - ${e.description}');
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthFailure('cancelled', 'Sign-in was cancelled.');
       }
-      throw const AuthFailure(
-          'google-error', 'Google sign-in failed. Please try again.');
+      final configIssue = e.code.name == 'clientConfigurationError' ||
+          e.code.name == 'providerConfigurationError';
+      throw AuthFailure(
+        'google-error',
+        configIssue
+            ? 'Google sign-in is not set up correctly. Check the SHA fingerprints and google-services.json.'
+            : 'Google sign-in failed. Please try again.',
+      );
     } on FirebaseAuthException catch (e) {
       throw _mapError(e);
     }

@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "466242435413-veibqs897o5nul6edp2kttbtiboj2bva.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.travel_mate.travel_mate",
+            "certificate_hash": "9934450e52ed3cddee64f740d9115ed4e35ab150"
+          }
+        },
+        {
           "client_id": "466242435413-pk2vfp210h5bltes0hp1v75tas4ooh1b.apps.googleusercontent.com",
           "client_type": 3
         }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../routes/app_routes.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -10,10 +12,40 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
-  String _lang = 'EN'; // later: comes from the settings provider
+  String _lang = 'EN';
+
+  Future<void> _googleSignIn() async {
+    final auth = context.read<AuthProvider>();
+    auth.clearError();
+
+    final ok = await auth.signInWithGoogle();
+    if (!mounted) return;
+
+    if (!ok) {
+      final message = auth.errorMessage; // null when the dialog was cancelled
+      if (message != null) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+      return;
+    }
+
+    // The profile (which holds the role) could not be loaded: never guess.
+    if (auth.user == null) {
+      await auth.signOut();
+      return;
+    }
+    if (!mounted) return;
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.routeForRole(auth.role),
+          (_) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final googleLoading = context.watch<AuthProvider>().isLoading;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
@@ -292,15 +324,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     width: double.infinity,
                     height: 52,
                     child: OutlinedButton.icon(
-                      onPressed: () {
-                        // TODO (auth step): AuthProvider.signInWithGoogle()
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Google Sign-In coming soon'),
-                          ),
-                        );
-                      },
-                      icon: Image.asset(
+                      onPressed: googleLoading ? null : _googleSignIn,
+                      icon: googleLoading
+                          ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                          : Image.asset(
                         'assets/images/google_logo.jpg',
                         width: 20,
                         height: 20,
