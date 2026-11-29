@@ -7,10 +7,11 @@ import '../screens/admin/admin_dashboard_screen.dart';
 import '../screens/admin/admin_details_screen.dart';
 import '../screens/admin/manage_admins_screen.dart';
 import '../screens/admin/manage_providers_screen.dart';
-import '../screens/admin/manage_travelers_screen.dart'; // <-- 1. Added
+import '../screens/admin/manage_travelers_screen.dart';
 import '../screens/admin/provider_details_screen.dart';
-import '../screens/admin/traveler_details_screen.dart'; // <-- 1. Added
+import '../screens/admin/traveler_details_screen.dart';
 import '../screens/auth/login_screen.dart';
+import 'route_guard.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/common/role_placeholder_screen.dart';
 import '../screens/splash/splash_screen.dart';
@@ -87,6 +88,28 @@ class AppRoutes {
     settings: _everyone,
     help: _everyone,
   };
+
+  /// Every navigation goes through here. Screens listed in [access] are
+  /// wrapped by the guard; public screens (splash, welcome, login...) are not.
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    final name = settings.name ?? '';
+    final builder = routes[name];
+
+    if (builder == null) {
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const _Placeholder('Page not found'),
+      );
+    }
+
+    final protected = access.containsKey(name);
+    return MaterialPageRoute(
+      settings: settings, // keeps the name and the arguments
+      builder: (context) => protected
+          ? RouteGuard(routeName: name, child: builder(context))
+          : builder(context),
+    );
+  }
 
   /// Routes missing from [access] (splash, welcome, login...) are public.
   static bool canAccess(String route, UserRole role) =>

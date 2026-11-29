@@ -122,6 +122,13 @@ class AuthService {
     return UserModel.fromFirestore(snap);
   }
 
+  /// Live profile of the signed-in user.
+  Stream<UserModel?> watchProfile(String uid) => _db
+      .collection('users')
+      .doc(uid)
+      .snapshots()
+      .map((d) => d.exists ? UserModel.fromFirestore(d) : null);
+
   /// The role stored in the Auth token (set by the seeder / Cloud Functions).
   /// Returns null when the account has no role claim, e.g. a normal traveler.
   Future<UserRole?> getClaimRole(User user) async {

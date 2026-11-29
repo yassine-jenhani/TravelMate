@@ -16,11 +16,12 @@ enum AuthStatus {
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({AuthService? service}) : _service = service ?? AuthService() {
-    _subscription = _service.authStateChanges.listen(_onAuthChanged);
+    _authSub = _service.authStateChanges.listen(_onAuthChanged);
   }
 
   final AuthService _service;
-  StreamSubscription<User?>? _subscription;
+  StreamSubscription<User?>? _authSub;
+  StreamSubscription<UserModel?>? _profileSub;
   bool _disposed = false;
 
   AuthStatus _status = AuthStatus.initializing;
@@ -45,12 +46,14 @@ class AuthProvider extends ChangeNotifier {
   UserModel? get user => _profile;
   User? get firebaseUser => _service.currentUser;
 
-  /// The Auth token claim wins (it is what the Security Rules trust),
-  /// then the profile document, then the least privileged role.
-  UserRole get role => _claimRole ?? _profile?.role ?? UserRole.traveler;
+  /// The profile document is what the Security Rules trust, so the app does
+  /// too. The token claim (set by the seeder) is only a fallback.
+  UserRole get role => _profile?.role ?? _claimRole ?? UserRole.traveler;
 
   // ---------- Actions (each returns true on success) ----------
 
+  /// Creates a traveler account, then signs out so the user lands on the
+  /// Login screen and signs in explicitly.
   Future<bool> register({
     required String name,
     required String email,
@@ -60,7 +63,7 @@ class AuthProvider extends ChangeNotifier {
       await _service.register(name: name, email: email, password: password);
       await _service.signOut();
     }, loadsProfile: false);
-    if (ok) _clearSession(); // make sure no stale state remains
+    if (ok) _clearSession();
     return ok;
   }
 
@@ -73,6 +76,7 @@ class AuthProvider extends ChangeNotifier {
       _run(() => _service.sendPasswordReset(email), loadsProfile: false);
 
   Future<void> signOut() async {
+    _stopProfileListener();
     await _service.signOut();
     // The auth listener also fires, but clearing now avoids a stale frame.
     _clearSession();
@@ -85,7 +89,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Reloads the profile (e.g. after editing it on the Profile screen).
+  /// Reloads the profile (retry button, or after editing it).
   Future<void> refreshProfile() async {
     final fbUser = _service.currentUser;
     if (fbUser == null) return;
@@ -157,12 +161,9 @@ class AuthProvider extends ChangeNotifier {
     // The user may have signed out while we were waiting.
     if (_service.currentUser?.uid != fbUser.uid) return;
 
-    // A deactivated account cannot use the app.
-    if (profile != null && !profile.isActive) {
-      await _service.signOut();
-      _clearSession();
-      _errorMessage =
-      'This account has been deactivated. Please contact an administrator.';
+    // Deactivated or deleted accounts cannot use the app.
+    if (profile != null && (!profile.isActive || profile.isDeleted)) {
+      await _forceSignOut(_blockedMessage(profile));
       return;
     }
 
@@ -170,9 +171,48 @@ class AuthProvider extends ChangeNotifier {
     _profile = profile;
     _status = AuthStatus.authenticated;
     if (error != null) _errorMessage = error;
+
+    if (profile != null) _listenToProfile(fbUser.uid);
+  }
+
+  /// Keeps the profile up to date, and signs the user out the moment an
+  /// admin deactivates or deletes their account.
+  void _listenToProfile(String uid) {
+    _profileSub?.cancel();
+    _profileSub = _service.watchProfile(uid).listen(
+          (p) async {
+        if (p == null || _service.currentUser?.uid != uid) return;
+
+        if (!p.isActive || p.isDeleted) {
+          await _forceSignOut(_blockedMessage(p));
+          notifyListeners(); // the route guard then returns to Welcome
+          return;
+        }
+        _profile = p; // role or name changes apply immediately
+        notifyListeners();
+      },
+      onError: (_) {}, // e.g. offline: keep the last known profile
+    );
+  }
+
+  Future<void> _forceSignOut(String message) async {
+    _stopProfileListener();
+    await _service.signOut();
+    _clearSession();
+    _errorMessage = message;
+  }
+
+  String _blockedMessage(UserModel p) => p.isDeleted
+      ? 'This account no longer exists.'
+      : 'This account has been deactivated. Please contact an administrator.';
+
+  void _stopProfileListener() {
+    _profileSub?.cancel();
+    _profileSub = null;
   }
 
   void _clearSession() {
+    _stopProfileListener();
     _profile = null;
     _claimRole = null;
     _status = AuthStatus.unauthenticated;
@@ -186,7 +226,8 @@ class AuthProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _subscription?.cancel();
+    _authSub?.cancel();
+    _profileSub?.cancel();
     super.dispose();
   }
 }

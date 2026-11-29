@@ -71,9 +71,8 @@ class AppDrawer extends StatelessWidget {
   }
 
   Future<void> _logout(BuildContext context) async {
-    final navigator = Navigator.of(context);
+    // The route guard sends the user back to the Welcome screen.
     await context.read<AuthProvider>().signOut();
-    navigator.pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
   }
 
   @override
