@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/user_role.dart';
+import '../screens/admin/add_admin_screen.dart';
 import '../screens/admin/admin_dashboard_screen.dart';
+import '../screens/admin/admin_details_screen.dart';
+import '../screens/admin/manage_admins_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/common/role_placeholder_screen.dart';
@@ -9,7 +12,6 @@ import '../screens/splash/splash_screen.dart';
 import '../screens/welcome/welcome_screen.dart';
 
 class AppRoutes {
-  
   // ---------- Public ----------
   static const splash = '/';
   static const welcome = '/welcome';
@@ -33,6 +35,8 @@ class AppRoutes {
   static const adminTravelers = '/admin/travelers'; // admin + super admin
   static const adminProviders = '/admin/providers'; // admin + super admin
   static const adminAdmins = '/admin/admins'; // super admin only
+  static const adminAdminsNew = '/admin/admins/new'; // super admin only
+  static const adminAdminDetails = '/admin/admins/details'; // super admin only
 
   // ---------- Shared by several roles ----------
   static const notifications = '/notifications';
@@ -48,6 +52,7 @@ class AppRoutes {
     UserRole.superAdmin,
   };
   static const _admins = <UserRole>{UserRole.admin, UserRole.superAdmin};
+  static const _superOnly = <UserRole>{UserRole.superAdmin};
 
   static const Map<String, Set<UserRole>> access = {
     home: {UserRole.traveler},
@@ -62,7 +67,9 @@ class AppRoutes {
     adminDashboard: _admins,
     adminTravelers: _admins,
     adminProviders: _admins,
-    adminAdmins: {UserRole.superAdmin},
+    adminAdmins: _superOnly,
+    adminAdminsNew: _superOnly,
+    adminAdminDetails: _superOnly,
 
     notifications: {UserRole.traveler, UserRole.destinationProvider},
     profile: _everyone,
@@ -82,18 +89,28 @@ class AppRoutes {
   };
 
   static final Map<String, WidgetBuilder> routes = {
+    // Public
     splash: (_) => const SplashScreen(),
     welcome: (_) => const WelcomeScreen(),
     login: (_) => const LoginScreen(),
     register: (_) => const RegisterScreen(),
     forgotPassword: (_) => const _Placeholder('Forgot password'),
 
-    // Real screen
+    // Admin area: real screens
     adminDashboard: (_) => const AdminDashboardScreen(),
+    adminAdmins: (_) => const ManageAdminsScreen(),
+    adminAdminsNew: (_) => const AddAdminScreen(),
+    adminAdminDetails: (context) {
+      final uid = ModalRoute.of(context)?.settings.arguments;
+      if (uid is! String) return const _Placeholder('Admin not found');
+      return AdminDetailsScreen(uid: uid);
+    },
 
     // Temporary screens (each one already has the drawer), replaced one by one
-    home: (_) => const RolePlaceholderScreen(title: 'Home', icon: Icons.home_rounded),
-    myTrips: (_) => const RolePlaceholderScreen(title: 'My Trips', icon: Icons.luggage_rounded),
+    home: (_) => const RolePlaceholderScreen(
+        title: 'Home', icon: Icons.home_rounded),
+    myTrips: (_) => const RolePlaceholderScreen(
+        title: 'My Trips', icon: Icons.luggage_rounded),
     myReservations: (_) => const RolePlaceholderScreen(
         title: 'My Reservations', icon: Icons.confirmation_number_outlined),
 
@@ -110,13 +127,11 @@ class AppRoutes {
         title: 'Travelers', icon: Icons.groups_outlined),
     adminProviders: (_) => const RolePlaceholderScreen(
         title: 'Destination providers', icon: Icons.storefront_outlined),
-    adminAdmins: (_) => const RolePlaceholderScreen(
-        title: 'Manage admins', icon: Icons.admin_panel_settings_outlined),
 
     notifications: (_) => const RolePlaceholderScreen(
         title: 'Notifications', icon: Icons.notifications_none_rounded),
-    profile: (_) =>
-    const RolePlaceholderScreen(title: 'Profile', icon: Icons.person_outline),
+    profile: (_) => const RolePlaceholderScreen(
+        title: 'Profile', icon: Icons.person_outline),
     settings: (_) => const RolePlaceholderScreen(
         title: 'Settings', icon: Icons.settings_outlined),
     help: (_) => const RolePlaceholderScreen(

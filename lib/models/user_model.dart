@@ -10,12 +10,18 @@ class UserModel {
   final String preferredLanguage; // fr | en | ar
   final String themeMode; // light | dark | system
   final UserRole role;
+  final bool isActive;
+  final String createdBy;
+  final bool isDeleted;
   final DateTime? createdAt;
 
   const UserModel({
     required this.uid,
     required this.name,
     required this.email,
+    this.isActive = true,
+    this.isDeleted = false,
+    this.createdBy = '',
     this.photoUrl = '',
     this.preferredLanguage = 'en',
     this.themeMode = 'light',
@@ -30,6 +36,9 @@ class UserModel {
       name: parseString(d['name']),
       email: parseString(d['email']),
       photoUrl: parseString(d['photoUrl']),
+      isActive: d['isActive'] ?? true,
+      isDeleted: d['isDeleted'] ?? false,
+      createdBy: parseString(d['createdBy']),
       preferredLanguage: d['preferredLanguage'] ?? 'en',
       themeMode: d['themeMode'] ?? 'light',
       role: UserRole.fromValue(d['role'] as String?),
@@ -55,6 +64,9 @@ class UserModel {
       UserModel(
         uid: uid,
         name: name ?? this.name,
+        isDeleted: isDeleted,
+        isActive: isActive,
+        createdBy: createdBy,
         email: email,
         photoUrl: photoUrl ?? this.photoUrl,
         preferredLanguage: preferredLanguage ?? this.preferredLanguage,

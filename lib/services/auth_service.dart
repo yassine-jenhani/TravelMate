@@ -140,6 +140,7 @@ class AuthService {
     await ref.set({
       'uid': user.uid,
       'name': name,
+      'isActive': true,
       'email': user.email ?? '',
       'photoUrl': user.photoURL ?? '',
       'preferredLanguage': 'en',

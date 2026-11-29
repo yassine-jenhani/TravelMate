@@ -1,39 +1,88 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
+    // Role and status live in the caller's own profile document
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function myRole() { return me().get('role', 'traveler'); }
+    function isLive() {
+      return me().get('isActive', true) == true && me().get('isDeleted', false) == false;
+    }
+    function isAdmin() { return signedIn() && isLive() && myRole() in ['admin', 'super_admin']; }
+    function isSuperAdmin() { return signedIn() && isLive() && myRole() == 'super_admin'; }
+
+    // ---------- Users ----------
     match /users/{uid} {
-      allow read, write: if isOwner(uid);
+      allow read: if isOwner(uid)
+                  || isSuperAdmin()
+                  || (isAdmin() && resource.data.get('role', 'traveler') in ['traveler', 'destination_provider']);
+
+      allow create:
+        // Self-registration: always a plain, active traveler
+        if (isOwner(uid)
+              && request.resource.data.get('role', 'traveler') == 'traveler'
+              && request.resource.data.get('isActive', true) == true
+              && request.resource.data.get('isDeleted', false) == false)
+        // Staff accounts created from the app
+        || (isSuperAdmin()
+              && request.resource.data.get('role', 'traveler') in ['admin', 'destination_provider'])
+        || (isAdmin()
+              && request.resource.data.get('role', 'traveler') == 'destination_provider');
+
+      // Nobody can change a role from the app
+      allow update: if request.resource.data.get('role', 'traveler') == resource.data.get('role', 'traveler')
+        && (
+          // Own profile, but never the status flags
+          (isOwner(uid)
+            && request.resource.data.get('isActive', true) == resource.data.get('isActive', true)
+            && request.resource.data.get('isDeleted', false) == resource.data.get('isDeleted', false))
+          // The super admin manages everyone except the super admin account
+          || (isSuperAdmin() && resource.data.get('role', 'traveler') != 'super_admin')
+          // Admins manage destination providers
+          || (isAdmin() && resource.data.get('role', 'traveler') == 'destination_provider')
+        );
+
+      // Accounts are never erased, only disabled
+      allow delete: if false;
     }
 
-    // Public catalog: read-only for signed-in users
-    match /destinations/{id} { allow read: if signedIn(); allow write: if false; }
-    match /activities/{id}   { allow read: if signedIn(); allow write: if false; }
+    // Written only by the seeder (Admin SDK bypasses the rules)
+    match /meta/{doc} {
+      allow read, write: if false;
+    }
 
+    // ---------- Catalog ----------
+    match /destinations/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /activities/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------- Traveler data ----------
     match /trips/{id} {
       allow create: if isOwner(request.resource.data.userId);
       allow read, update, delete: if isOwner(resource.data.userId);
     }
-
     match /favorites/{id} {
       allow create: if isOwner(request.resource.data.userId);
       allow read, delete: if isOwner(resource.data.userId);
     }
-
     match /reservations/{id} {
       allow create: if isOwner(request.resource.data.userId)
                     && request.resource.data.status == 'PENDING';
       allow read: if isOwner(resource.data.userId);
-      // The user may only cancel; confirmation is done by the Cloud Function
       allow update: if isOwner(resource.data.userId)
                     && request.resource.data.status == 'CANCELLED';
     }
-
     match /notifications/{id} {
       allow read, delete: if isOwner(resource.data.userId);
-      // The user may only mark as read; creation is done by the Cloud Function
       allow update: if isOwner(resource.data.userId)
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
       allow create: if false;

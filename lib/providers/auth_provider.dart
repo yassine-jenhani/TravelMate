@@ -157,6 +157,15 @@ class AuthProvider extends ChangeNotifier {
     // The user may have signed out while we were waiting.
     if (_service.currentUser?.uid != fbUser.uid) return;
 
+    // A deactivated account cannot use the app.
+    if (profile != null && !profile.isActive) {
+      await _service.signOut();
+      _clearSession();
+      _errorMessage =
+      'This account has been deactivated. Please contact an administrator.';
+      return;
+    }
+
     _claimRole = claim;
     _profile = profile;
     _status = AuthStatus.authenticated;
