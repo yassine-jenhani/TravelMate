@@ -10,6 +10,7 @@ import '../screens/admin/manage_providers_screen.dart';
 import '../screens/admin/manage_travelers_screen.dart';
 import '../screens/admin/provider_details_screen.dart';
 import '../screens/admin/traveler_details_screen.dart';
+import '../screens/common/profile_screen.dart';
 import '../screens/auth/login_screen.dart';
 import 'route_guard.dart';
 import '../screens/auth/register_screen.dart';
@@ -130,6 +131,7 @@ class AppRoutes {
     welcome: (_) => const WelcomeScreen(),
     login: (_) => const LoginScreen(),
     register: (_) => const RegisterScreen(),
+    profile: (_) => const ProfileScreen(),
 
     // Admin area: real screens
     adminDashboard: (_) => const AdminDashboardScreen(),
@@ -173,8 +175,6 @@ class AppRoutes {
 
     notifications: (_) => const RolePlaceholderScreen(
         title: 'Notifications', icon: Icons.notifications_none_rounded),
-    profile: (_) => const RolePlaceholderScreen(
-        title: 'Profile', icon: Icons.person_outline),
     settings: (_) => const RolePlaceholderScreen(
         title: 'Settings', icon: Icons.settings_outlined),
     help: (_) => const RolePlaceholderScreen(

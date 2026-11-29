@@ -123,6 +123,25 @@ class AuthService {
     return UserModel.fromFirestore(snap);
   }
 
+  /// Updates the display name in Firestore and in Firebase Auth.
+  Future<void> updateName(String name) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AuthFailure(
+          'no-user', 'You are signed out. Please sign in again.');
+    }
+    final clean = name.trim();
+    try {
+      await _db.collection('users').doc(user.uid).update({'name': clean});
+      await user.updateDisplayName(clean);
+    } on FirebaseAuthException catch (e) {
+      throw _mapError(e);
+    } on FirebaseException {
+      throw const AuthFailure(
+          'profile-update', 'Could not save your changes. Please try again.');
+    }
+  }
+
   /// Live profile of the signed-in user.
   Stream<UserModel?> watchProfile(String uid) => _db
       .collection('users')

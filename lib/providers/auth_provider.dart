@@ -46,6 +46,14 @@ class AuthProvider extends ChangeNotifier {
   UserModel? get user => _profile;
   User? get firebaseUser => _service.currentUser;
 
+  /// Sign-in providers of this account: "password", "google.com"...
+  List<String> get signInProviders =>
+      _service.currentUser?.providerData.map((p) => p.providerId).toList() ?? [];
+
+  /// True when the account has an email/password login. Google-only accounts
+  /// have no password to change here.
+  bool get usesPassword => signInProviders.contains('password');
+
   /// The profile document is what the Security Rules trust, so the app does
   /// too. The token claim (set by the seeder) is only a fallback.
   UserRole get role => _profile?.role ?? _claimRole ?? UserRole.traveler;
@@ -66,6 +74,9 @@ class AuthProvider extends ChangeNotifier {
     if (ok) _clearSession();
     return ok;
   }
+
+  Future<bool> updateName(String name) =>
+      _run(() => _service.updateName(name));
 
   Future<bool> signIn({required String email, required String password}) =>
       _run(() => _service.signIn(email: email, password: password));
