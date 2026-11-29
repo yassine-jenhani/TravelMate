@@ -18,8 +18,9 @@ service cloud.firestore {
     // ---------- Users ----------
     match /users/{uid} {
       allow read: if isOwner(uid)
-                  || isSuperAdmin()
-                  || (isAdmin() && resource.data.get('role', 'traveler') in ['traveler', 'destination_provider']);
+            || isSuperAdmin()
+            || (isAdmin() && (resource.data.role == 'traveler'
+                              || resource.data.role == 'destination_provider'));
 
       allow create:
         // Self-registration: always a plain, active traveler
@@ -34,17 +35,22 @@ service cloud.firestore {
               && request.resource.data.get('role', 'traveler') == 'destination_provider');
 
       // Nobody can change a role from the app
-      allow update: if request.resource.data.get('role', 'traveler') == resource.data.get('role', 'traveler')
-        && (
-          // Own profile, but never the status flags
-          (isOwner(uid)
-            && request.resource.data.get('isActive', true) == resource.data.get('isActive', true)
-            && request.resource.data.get('isDeleted', false) == resource.data.get('isDeleted', false))
-          // The super admin manages everyone except the super admin account
-          || (isSuperAdmin() && resource.data.get('role', 'traveler') != 'super_admin')
-          // Admins manage destination providers
-          || (isAdmin() && resource.data.get('role', 'traveler') == 'destination_provider')
-        );
+      allow update: if request.resource.data.get('role', 'traveler') == resource.data.get('role',                 'traveler')
+          && (
+    // Own profile, but never the status flags
+    (isOwner(uid)
+      && request.resource.data.get('isActive', true) == resource.data.get('isActive', true)
+      && request.resource.data.get('isDeleted', false) == resource.data.get('isDeleted', false))
+    // The super admin manages everyone except the super admin account
+    || (isSuperAdmin() && resource.data.get('role', 'traveler') != 'super_admin')
+    // Admins manage destination providers
+    || (isAdmin() && resource.data.get('role', 'traveler') == 'destination_provider')
+    // Admins can only change the STATUS of travelers, never their profile
+    || (isAdmin()
+        && resource.data.get('role', 'traveler') == 'traveler'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['isActive', 'isDeleted', 'deletedAt', 'deletedBy']))
+  );
 
       // Accounts are never erased, only disabled
       allow delete: if false;

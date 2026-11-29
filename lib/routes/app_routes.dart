@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../models/user_role.dart';
 import '../screens/admin/add_admin_screen.dart';
+import '../screens/admin/add_provider_screen.dart';
 import '../screens/admin/admin_dashboard_screen.dart';
 import '../screens/admin/admin_details_screen.dart';
 import '../screens/admin/manage_admins_screen.dart';
+import '../screens/admin/manage_providers_screen.dart';
+import '../screens/admin/manage_travelers_screen.dart'; // <-- 1. Added
+import '../screens/admin/provider_details_screen.dart';
+import '../screens/admin/traveler_details_screen.dart'; // <-- 1. Added
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/common/role_placeholder_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/welcome/welcome_screen.dart';
-import '../screens/admin/add_provider_screen.dart';
-import '../screens/admin/manage_providers_screen.dart';
-import '../screens/admin/provider_details_screen.dart';
 
 class AppRoutes {
   // ---------- Public ----------
@@ -36,6 +38,7 @@ class AppRoutes {
   // ---------- Admin area (admin AND super admin share the dashboard) ----------
   static const adminDashboard = '/admin';
   static const adminTravelers = '/admin/travelers'; // admin + super admin
+  static const adminTravelerDetails = '/admin/travelers/details'; // <-- 2. Added
   static const adminProviders = '/admin/providers'; // admin + super admin
   static const adminAdmins = '/admin/admins'; // super admin only
   static const adminAdminsNew = '/admin/admins/new'; // super admin only
@@ -71,6 +74,7 @@ class AppRoutes {
 
     adminDashboard: _admins,
     adminTravelers: _admins,
+    adminTravelerDetails: _admins, // <-- 3. Added
     adminProviders: _admins,
     adminAdmins: _superOnly,
     adminAdminsNew: _superOnly,
@@ -119,6 +123,12 @@ class AppRoutes {
       if (uid is! String) return const _Placeholder('Provider not found');
       return ProviderDetailsScreen(uid: uid);
     },
+    adminTravelers: (_) => const ManageTravelersScreen(), // <-- 4. Replaced placeholder
+    adminTravelerDetails: (context) { // <-- 4. Added
+      final uid = ModalRoute.of(context)?.settings.arguments;
+      if (uid is! String) return const _Placeholder('Traveler not found');
+      return TravelerDetailsScreen(uid: uid);
+    },
 
     // Temporary screens (each one already has the drawer), replaced one by one
     home: (_) => const RolePlaceholderScreen(
@@ -136,9 +146,6 @@ class AppRoutes {
         title: 'My Activities', icon: Icons.hiking_rounded),
     providerReservations: (_) => const RolePlaceholderScreen(
         title: 'Reservations', icon: Icons.event_available_outlined),
-
-    adminTravelers: (_) => const RolePlaceholderScreen(
-        title: 'Travelers', icon: Icons.groups_outlined),
 
     notifications: (_) => const RolePlaceholderScreen(
         title: 'Notifications', icon: Icons.notifications_none_rounded),

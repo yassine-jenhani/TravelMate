@@ -54,6 +54,8 @@ class StaffService {
     });
   }
 
+  Stream<List<UserModel>> watchTravelers() => _watchByRole(UserRole.traveler);
+
   /// Live profile of one user (null if the document does not exist).
   Stream<UserModel?> watchUser(String uid) => _db
       .collection('users')

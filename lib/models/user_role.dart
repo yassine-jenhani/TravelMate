@@ -30,6 +30,9 @@ enum UserRole {
   /// Roles that sign in to a back-office area rather than the traveler app.
   bool get isStaff => this != UserRole.traveler;
 
+  /// Admins and the super admin can view and moderate travelers.
+  bool get canManageTravelers => isAdmin;
+
   /// Human-readable name shown in the drawer badge.
   String get label => switch (this) {
     UserRole.traveler => 'Traveler',
