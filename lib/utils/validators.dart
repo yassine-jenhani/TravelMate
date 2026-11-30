@@ -25,6 +25,57 @@ class Validators {
     return null;
   }
 
+  // ---------- Destination form ----------
+
+  static String? textLength(String? value, {required int min, required int max}) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return _required;
+    if (v.length < min) return 'Must be at least $min characters.';
+    if (v.length > max) return 'Must be at most $max characters.';
+    return null;
+  }
+
+  /// Only https links: Android blocks plain http by default.
+  static String? imageUrl(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return _required;
+    final uri = Uri.tryParse(v);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      return 'Enter a valid https:// link to an image.';
+    }
+    if (v.length > 500) return 'The link is too long (500 characters max).';
+    return null;
+  }
+
+  /// Accepts "36.8" and "36,8".
+  static double? parseDecimal(String? value) =>
+      double.tryParse((value ?? '').trim().replaceAll(',', '.'));
+
+  static String? cost(String? value) {
+    if ((value ?? '').trim().isEmpty) return _required;
+    final n = parseDecimal(value);
+    if (n == null) return _numberInvalid;
+    if (n < 0) return 'The cost cannot be negative.';
+    if (n > 1000000) return 'The cost is too high.';
+    return null;
+  }
+
+  static String? latitude(String? value) {
+    if ((value ?? '').trim().isEmpty) return _required;
+    final n = parseDecimal(value);
+    if (n == null) return _numberInvalid;
+    if (n < -90 || n > 90) return 'Latitude must be between -90 and 90.';
+    return null;
+  }
+
+  static String? longitude(String? value) {
+    if ((value ?? '').trim().isEmpty) return _required;
+    final n = parseDecimal(value);
+    if (n == null) return _numberInvalid;
+    if (n < -180 || n > 180) return 'Longitude must be between -180 and 180.';
+    return null;
+  }
+
   // ---------- Name ----------
 
   static String? name(String? value) {

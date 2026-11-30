@@ -7,6 +7,9 @@ import '../screens/admin/admin_dashboard_screen.dart';
 import '../screens/admin/admin_details_screen.dart';
 import '../screens/admin/manage_admins_screen.dart';
 import '../screens/admin/manage_providers_screen.dart';
+import '../screens/provider/destination_details_screen.dart';
+import '../screens/provider/destination_form_screen.dart';
+import '../screens/provider/my_destinations_screen.dart';
 import '../screens/admin/manage_travelers_screen.dart';
 import '../screens/admin/provider_details_screen.dart';
 import '../screens/admin/traveler_details_screen.dart';
@@ -35,6 +38,8 @@ class AppRoutes {
   // ---------- Provider ----------
   static const providerDashboard = '/provider';
   static const providerDestinations = '/provider/destinations';
+  static const providerDestinationForm = '/provider/destinations/form'; // create or edit
+  static const providerDestinationDetails = '/provider/destinations/details';
   static const providerActivities = '/provider/activities';
   static const providerReservations = '/provider/reservations';
 
@@ -71,6 +76,8 @@ class AppRoutes {
     myReservations: {UserRole.traveler},
 
     providerDashboard: {UserRole.destinationProvider},
+    providerDestinationForm: {UserRole.destinationProvider},
+    providerDestinationDetails: {UserRole.destinationProvider},
     providerDestinations: {UserRole.destinationProvider},
     providerActivities: {UserRole.destinationProvider},
     providerReservations: {UserRole.destinationProvider},
@@ -166,12 +173,13 @@ class AppRoutes {
 
     providerDashboard: (_) => const RolePlaceholderScreen(
         title: 'Provider Dashboard', icon: Icons.dashboard_rounded),
-    providerDestinations: (_) => const RolePlaceholderScreen(
-        title: 'My Destinations', icon: Icons.place_outlined),
-    providerActivities: (_) => const RolePlaceholderScreen(
-        title: 'My Activities', icon: Icons.hiking_rounded),
-    providerReservations: (_) => const RolePlaceholderScreen(
-        title: 'Reservations', icon: Icons.event_available_outlined),
+    providerDestinations: (_) => const MyDestinationsScreen(),
+    providerDestinationForm: (_) => const DestinationFormScreen(),
+    providerDestinationDetails: (context) {
+      final id = ModalRoute.of(context)?.settings.arguments;
+      if (id is! String) return const _Placeholder('Destination not found');
+      return DestinationDetailsScreen(id: id);
+    },
 
     notifications: (_) => const RolePlaceholderScreen(
         title: 'Notifications', icon: Icons.notifications_none_rounded),

@@ -238,8 +238,16 @@ class ActionTile extends StatelessWidget {
 }
 
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.active});
+  const StatusPill({
+    super.key,
+    required this.active,
+    this.activeLabel = 'Active',
+    this.inactiveLabel = 'Deactivated',
+  });
+
   final bool active;
+  final String activeLabel;
+  final String inactiveLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +258,7 @@ class StatusPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        active ? 'Active' : 'Deactivated',
+        active ? activeLabel : inactiveLabel,
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
