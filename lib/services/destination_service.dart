@@ -135,4 +135,24 @@ class DestinationService {
 
   Future<void> setSuspended(String id, bool value) =>
       _guard(() async => _col.doc(id).update({'isSuspended': value}));
+  
+
+  // ---------- Travelers ----------
+
+  /// Destinations travelers may see: published, not deleted, not suspended.
+  /// The three filters must match the Security Rules, or Firestore refuses
+  /// the whole query. Newest first.
+  Stream<List<Destination>> watchVisible() {
+    return _col
+        .where('isActive', isEqualTo: true)
+        .where('isDeleted', isEqualTo: false)
+        .where('isSuspended', isEqualTo: false)
+        .snapshots()
+        .map((snap) {
+      final list = snap.docs.map(Destination.fromFirestore).toList();
+      final now = DateTime.now(); // a pending write has no server date yet
+      list.sort((a, b) => (b.createdAt ?? now).compareTo(a.createdAt ?? now));
+      return list;
+    });
+  }
 }

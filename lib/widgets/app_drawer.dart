@@ -19,6 +19,7 @@ const _groups = <List<_NavItem>>[
   [
     // Traveler
     _NavItem('Home', Icons.home_rounded, AppRoutes.home),
+    _NavItem('Explore', Icons.explore_outlined, AppRoutes.explore),
     _NavItem('My Trips', Icons.luggage_rounded, AppRoutes.myTrips),
     _NavItem('My Reservations', Icons.confirmation_number_outlined,
         AppRoutes.myReservations),

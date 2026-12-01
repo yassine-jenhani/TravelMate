@@ -11,6 +11,7 @@ import '../screens/provider/destination_details_screen.dart';
 import '../screens/provider/destination_form_screen.dart';
 import '../screens/admin/admin_destination_details_screen.dart';
 import '../screens/admin/manage_destinations_screen.dart';
+import '../screens/traveler/home_screen.dart';
 import '../screens/provider/my_destinations_screen.dart';
 import '../screens/admin/manage_travelers_screen.dart';
 import '../screens/admin/provider_details_screen.dart';
@@ -36,6 +37,8 @@ class AppRoutes {
   static const home = '/home';
   static const myTrips = '/my-trips';
   static const myReservations = '/my-reservations';
+  static const explore = '/explore';
+  static const destinationDetails = '/destinations/details';
 
   // ---------- Provider ----------
   static const providerDashboard = '/provider';
@@ -97,6 +100,9 @@ class AppRoutes {
     adminProviderDetails: _admins,
     adminDestinations: _admins,
     adminDestinationDetails: _admins,
+
+    explore: {UserRole.traveler},
+    destinationDetails: {UserRole.traveler},
 
     notifications: {UserRole.traveler, UserRole.destinationProvider},
     profile: _everyone,
@@ -186,7 +192,20 @@ class AppRoutes {
           .arguments;
       if (id is! String) return const _Placeholder('Destination not found');
       return AdminDestinationDetailsScreen(id: id);
-    }
+    },
+
+    home: (_) => const HomeScreen(),
+
+    // Temporary screens (until implementation)
+    explore: (_) => const RolePlaceholderScreen(
+      title: 'Explore',
+      icon: Icons.explore_outlined,
+    ),
+
+    destinationDetails: (_) => const RolePlaceholderScreen(
+        title: 'Destination details',
+        icon: Icons.landscape_outlined,
+    )
   };
 }
 
@@ -198,5 +217,6 @@ class _Placeholder extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(title)),
     body: Center(child: Text(title)),
+
   );
 }
