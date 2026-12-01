@@ -27,6 +27,9 @@ enum UserRole {
   /// Admins can create destination providers and manage the catalog.
   bool get canManageProviders => isAdmin;
 
+  /// Admins and the super admin moderate destinations.
+  bool get canModerateDestinations => isAdmin;
+
   /// Roles that sign in to a back-office area rather than the traveler app.
   bool get isStaff => this != UserRole.traveler;
 

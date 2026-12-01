@@ -59,6 +59,7 @@ class DestinationService {
           'isActive': true,
           'isDeleted': false,
           'isFeatured': false,
+          'isSuspended': false,
           'isPopular': false,
           'rating': 0,
           'reviewCount': 0,
@@ -111,4 +112,27 @@ class DestinationService {
       throw const DestinationFailure('Something went wrong. Please try again.');
     }
   }
+
+  // ---------- Admin (moderation) ----------
+
+  /// Every non-deleted destination, for admins, sorted by name.
+  Stream<List<Destination>> watchAll() {
+    return _col.snapshots().map((snap) {
+      final list = snap.docs
+          .map(Destination.fromFirestore)
+          .where((d) => !d.isDeleted)
+          .toList();
+      list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      return list;
+    });
+  }
+
+  Future<void> setFeatured(String id, bool value) =>
+      _guard(() async => _col.doc(id).update({'isFeatured': value}));
+
+  Future<void> setPopular(String id, bool value) =>
+      _guard(() async => _col.doc(id).update({'isPopular': value}));
+
+  Future<void> setSuspended(String id, bool value) =>
+      _guard(() async => _col.doc(id).update({'isSuspended': value}));
 }

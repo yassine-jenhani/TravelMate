@@ -9,6 +9,8 @@ import '../screens/admin/manage_admins_screen.dart';
 import '../screens/admin/manage_providers_screen.dart';
 import '../screens/provider/destination_details_screen.dart';
 import '../screens/provider/destination_form_screen.dart';
+import '../screens/admin/admin_destination_details_screen.dart';
+import '../screens/admin/manage_destinations_screen.dart';
 import '../screens/provider/my_destinations_screen.dart';
 import '../screens/admin/manage_travelers_screen.dart';
 import '../screens/admin/provider_details_screen.dart';
@@ -53,6 +55,8 @@ class AppRoutes {
   static const adminAdminDetails = '/admin/admins/details'; // super admin only
   static const adminProvidersNew = '/admin/providers/new'; // admin + super admin
   static const adminProviderDetails = '/admin/providers/details'; // admin + super admin
+  static const adminDestinations = '/admin/destinations';
+  static const adminDestinationDetails = '/admin/destinations/details';
 
   // ---------- Shared by several roles ----------
   static const notifications = '/notifications';
@@ -91,6 +95,8 @@ class AppRoutes {
     adminAdminDetails: _superOnly,
     adminProvidersNew: _admins,
     adminProviderDetails: _admins,
+    adminDestinations: _admins,
+    adminDestinationDetails: _admins,
 
     notifications: {UserRole.traveler, UserRole.destinationProvider},
     profile: _everyone,
@@ -145,48 +151,42 @@ class AppRoutes {
     adminAdmins: (_) => const ManageAdminsScreen(),
     adminAdminsNew: (_) => const AddAdminScreen(),
     adminAdminDetails: (context) {
-      final uid = ModalRoute.of(context)?.settings.arguments;
+      final uid = ModalRoute
+          .of(context)
+          ?.settings
+          .arguments;
       if (uid is! String) return const _Placeholder('Admin not found');
       return AdminDetailsScreen(uid: uid);
     },
     adminProviders: (_) => const ManageProvidersScreen(),
     adminProvidersNew: (_) => const AddProviderScreen(),
     adminProviderDetails: (context) {
-      final uid = ModalRoute.of(context)?.settings.arguments;
+      final uid = ModalRoute
+          .of(context)
+          ?.settings
+          .arguments;
       if (uid is! String) return const _Placeholder('Provider not found');
       return ProviderDetailsScreen(uid: uid);
     },
-    adminTravelers: (_) => const ManageTravelersScreen(), // <-- 4. Replaced placeholder
+    adminTravelers: (_) => const ManageTravelersScreen(),
+    // <-- 4. Replaced placeholder
     adminTravelerDetails: (context) { // <-- 4. Added
-      final uid = ModalRoute.of(context)?.settings.arguments;
+      final uid = ModalRoute
+          .of(context)
+          ?.settings
+          .arguments;
       if (uid is! String) return const _Placeholder('Traveler not found');
       return TravelerDetailsScreen(uid: uid);
     },
-
-    // Temporary screens (each one already has the drawer), replaced one by one
-    home: (_) => const RolePlaceholderScreen(
-        title: 'Home', icon: Icons.home_rounded),
-    myTrips: (_) => const RolePlaceholderScreen(
-        title: 'My Trips', icon: Icons.luggage_rounded),
-    myReservations: (_) => const RolePlaceholderScreen(
-        title: 'My Reservations', icon: Icons.confirmation_number_outlined),
-
-    providerDashboard: (_) => const RolePlaceholderScreen(
-        title: 'Provider Dashboard', icon: Icons.dashboard_rounded),
-    providerDestinations: (_) => const MyDestinationsScreen(),
-    providerDestinationForm: (_) => const DestinationFormScreen(),
-    providerDestinationDetails: (context) {
-      final id = ModalRoute.of(context)?.settings.arguments;
+    adminDestinations: (_) => const ManageDestinationsScreen(),
+    adminDestinationDetails: (context) {
+      final id = ModalRoute
+          .of(context)
+          ?.settings
+          .arguments;
       if (id is! String) return const _Placeholder('Destination not found');
-      return DestinationDetailsScreen(id: id);
-    },
-
-    notifications: (_) => const RolePlaceholderScreen(
-        title: 'Notifications', icon: Icons.notifications_none_rounded),
-    settings: (_) => const RolePlaceholderScreen(
-        title: 'Settings', icon: Icons.settings_outlined),
-    help: (_) => const RolePlaceholderScreen(
-        title: 'Help & Support', icon: Icons.help_outline_rounded),
+      return AdminDestinationDetailsScreen(id: id);
+    }
   };
 }
 

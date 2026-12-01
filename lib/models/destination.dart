@@ -12,6 +12,7 @@ class Destination {
   final String category; // DestinationCategory.value
   final double estimatedCost; // USD, per person
   final double rating;
+  final bool isSuspended; // set by admins only
   final int reviewCount;
   final double latitude;
   final double longitude;
@@ -38,6 +39,7 @@ class Destination {
     this.isFeatured = false,
     this.isPopular = false,
     this.isActive = true,
+    this.isSuspended = false,
     this.isDeleted = false,
     this.createdAt,
     this.updatedAt,
@@ -52,6 +54,7 @@ class Destination {
       country: parseString(d['country']),
       description: parseString(d['description']),
       imageUrl: parseString(d['imageUrl']),
+      isSuspended: d['isSuspended'] ?? false,
       category: parseString(d['category']),
       estimatedCost: parseDouble(d['estimatedCost']),
       rating: parseDouble(d['rating']),
@@ -79,5 +82,5 @@ class Destination {
     'longitude': longitude,
   };
 
-  bool get isVisibleToTravelers => isActive && !isDeleted;
+  bool get isVisibleToTravelers => isActive && !isDeleted && !isSuspended;
 }

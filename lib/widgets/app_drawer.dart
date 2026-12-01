@@ -34,6 +34,7 @@ const _groups = <List<_NavItem>>[
     _NavItem('Travelers', Icons.groups_outlined, AppRoutes.adminTravelers),
     _NavItem('Destination providers', Icons.storefront_outlined,
         AppRoutes.adminProviders),
+    _NavItem('Destinations', Icons.map_outlined, AppRoutes.adminDestinations),
     _NavItem('Manage admins', Icons.admin_panel_settings_outlined,
         AppRoutes.adminAdmins),
   ],

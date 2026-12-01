@@ -24,6 +24,12 @@ class AdminDashboardScreen extends StatelessWidget {
         route: AppRoutes.adminProviders,
       ),
       _DashboardAction(
+        icon: Icons.map_outlined,
+        title: 'Destinations',
+        subtitle: 'Review and moderate destinations',
+        route: AppRoutes.adminDestinations,
+      ),
+      _DashboardAction(
         icon: Icons.groups_outlined,
         title: 'Travelers',
         subtitle: 'View registered travelers',
