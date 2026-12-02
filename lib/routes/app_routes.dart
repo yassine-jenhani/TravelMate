@@ -11,6 +11,8 @@ import '../screens/provider/destination_details_screen.dart';
 import '../screens/provider/destination_form_screen.dart';
 import '../screens/traveler/explore_screen.dart';
 import '../screens/admin/admin_destination_details_screen.dart';
+import '../screens/traveler/traveler_destination_details_screen.dart';
+import '../routes/destination_route_args.dart';
 import '../screens/admin/manage_destinations_screen.dart';
 import '../screens/traveler/home_screen.dart';
 import '../screens/provider/my_destinations_screen.dart';
@@ -193,13 +195,15 @@ class AppRoutes {
       if (id is! String) return const _Placeholder('Destination not found');
       return AdminDestinationDetailsScreen(id: id);
     },
-
+    destinationDetails: (context) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is! DestinationRouteArgs) {
+        return const _Placeholder('Destination not found');
+      }
+      return TravelerDestinationDetailsScreen(args: args);
+    },
     home: (_) => const HomeScreen(),
     explore: (_) => const ExploreScreen(),
-    destinationDetails: (_) => const RolePlaceholderScreen(
-        title: 'Destination details',
-        icon: Icons.landscape_outlined,
-    )
   };
 }
 
