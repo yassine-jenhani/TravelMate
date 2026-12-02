@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../models/destination.dart';
 import 'destination_image.dart';
+import 'favorite_button.dart';
 
 String priceLabel(Destination d) => '\$${d.estimatedCost.toStringAsFixed(0)}';
 
@@ -144,10 +145,16 @@ class FeaturedDestinationCard extends StatelessWidget {
                 ],
               ),
             ),
-            // On top, so the ripple is visible over the image
+            // Tap area over the image (ripple stays visible)
             Material(
               type: MaterialType.transparency,
               child: InkWell(onTap: onTap),
+            ),
+            // The heart goes AFTER the tap area, so it receives its own taps
+            PositionedDirectional(
+              top: 8,
+              end: 8,
+              child: FavoriteButton(destinationId: d.id, overlay: true),
             ),
           ],
         ),
@@ -156,18 +163,23 @@ class FeaturedDestinationCard extends StatelessWidget {
   }
 }
 
-/// Horizontal card for the "Popular" and "More to discover" lists.
+/// Horizontal card for the "Popular", "More to discover", Explore and
+/// Favorites lists.
 class DestinationListTile extends StatelessWidget {
   const DestinationListTile({
     super.key,
     required this.destination,
     required this.heroTag,
     required this.onTap,
+    this.undoOnRemove = false,
   });
 
   final Destination destination;
   final String heroTag;
   final VoidCallback onTap;
+
+  /// Passed to the heart: show "Undo" after removing a favorite.
+  final bool undoOnRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +192,7 @@ class DestinationListTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 4, 12),
           child: Row(
             children: [
               Hero(
@@ -239,7 +251,7 @@ class DestinationListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded),
+              FavoriteButton(destinationId: d.id, undoOnRemove: undoOnRemove),
             ],
           ),
         ),

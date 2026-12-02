@@ -5,6 +5,8 @@ import 'package:travel_mate/providers/auth_provider.dart';
 import 'core/app_theme.dart';
 import 'firebase_options.dart';
 import 'routes/app_routes.dart';
+import 'models/user_role.dart';
+import 'providers/favorites_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +15,19 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
+        // Favorites follow the session: only a signed-in traveler has any
+        ChangeNotifierProxyProvider<AuthProvider, FavoritesProvider>(
+          create: (_) => FavoritesProvider(),
+          update: (_, auth, favorites) {
+            final provider = favorites ?? FavoritesProvider();
+            provider.updateUser(
+              auth.isAuthenticated && auth.role == UserRole.traveler
+                  ? auth.user?.uid
+                  : null,
+            );
+            return provider;
+          },
+        ),
       ],
       child: const TravelMateApp(),
     ),

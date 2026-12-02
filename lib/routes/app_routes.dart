@@ -12,6 +12,7 @@ import '../screens/admin/manage_providers_screen.dart';
 import '../screens/admin/manage_travelers_screen.dart';
 import '../screens/admin/provider_details_screen.dart';
 import '../screens/admin/traveler_details_screen.dart';
+import '../screens/traveler/favorites_screen.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
@@ -42,6 +43,7 @@ class AppRoutes {
   static const myReservations = '/my-reservations';
   static const explore = '/explore';
   static const destinationDetails = '/destinations/details';
+  static const favorites = '/favorites';
 
   // ---------- Provider ----------
   static const providerDashboard = '/provider';
@@ -88,6 +90,7 @@ class AppRoutes {
     myReservations: _travelers,
     explore: _travelers,
     destinationDetails: _travelers,
+    favorites: _travelers,
 
     providerDashboard: _providers,
     providerDestinations: _providers,
@@ -142,6 +145,7 @@ class AppRoutes {
     // Traveler
     home: (_) => const HomeScreen(),
     explore: (_) => const ExploreScreen(),
+    favorites: (_) => const FavoritesScreen(),
     destinationDetails: (context) {
       final args = ModalRoute.of(context)?.settings.arguments;
       if (args is! DestinationRouteArgs) {

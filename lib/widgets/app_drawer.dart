@@ -23,6 +23,7 @@ const _groups = <List<_NavItem>>[
     _NavItem('My Trips', Icons.luggage_rounded, AppRoutes.myTrips),
     _NavItem('My Reservations', Icons.confirmation_number_outlined,
         AppRoutes.myReservations),
+    _NavItem('Favorites', Icons.favorite_border_rounded, AppRoutes.favorites),
     // Provider
     _NavItem('Dashboard', Icons.dashboard_rounded, AppRoutes.providerDashboard),
     _NavItem('My Destinations', Icons.place_outlined,
