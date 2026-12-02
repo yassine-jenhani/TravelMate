@@ -41,7 +41,6 @@ class _ManageTravelersScreenState extends State<ManageTravelersScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Travelers')),
       drawer: const AppDrawer(),
       body: ListView(

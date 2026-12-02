@@ -120,7 +120,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _isDirty(auth) && !loading && _nameCtrl.text.trim().isNotEmpty;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Profile')),
       drawer: const AppDrawer(),
       body: ListView(
@@ -128,7 +127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           // ---------- Header ----------
           Material(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(20),
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -156,7 +155,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textDark,
                     ),
                   ),
                   const SizedBox(height: 2),

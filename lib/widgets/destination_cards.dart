@@ -63,7 +63,7 @@ class FeaturedDestinationCard extends StatelessWidget {
       height: 340,
       child: Material(
         elevation: 2,
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -186,7 +186,7 @@ class DestinationListTile extends StatelessWidget {
     final d = destination;
 
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -229,7 +229,6 @@ class DestinationListTile extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
                       ),
                     ),
                     Text(

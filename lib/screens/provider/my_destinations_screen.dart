@@ -59,7 +59,6 @@ class _MyDestinationsScreenState extends State<MyDestinationsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('My Destinations')),
       drawer: const AppDrawer(),
       body: ListView(
@@ -137,7 +136,7 @@ class _DestinationCard extends StatelessWidget {
     final d = destination;
 
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -159,7 +158,6 @@ class _DestinationCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
                       ),
                     ),
                     const SizedBox(height: 2),

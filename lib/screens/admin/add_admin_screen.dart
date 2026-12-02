@@ -74,7 +74,6 @@ class _AddAdminScreenState extends State<AddAdminScreen> {
       // Don't leave while the account is being created
       canPop: !_loading,
       child: Scaffold(
-        backgroundColor: AppColors.background,
         appBar: AppBar(title: const Text('Add admin')),
         body: SafeArea(
           child: SingleChildScrollView(

@@ -99,7 +99,7 @@ class AppDrawer extends StatelessWidget {
     ].where((g) => g.isNotEmpty).toList();
 
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       child: SafeArea(
         child: Column(
           children: [
@@ -211,7 +211,6 @@ class _DrawerHeader extends StatelessWidget {
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: AppColors.textDark,
             ),
           ),
           const SizedBox(height: 2),
@@ -301,7 +300,7 @@ class _NavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : (color ?? AppColors.textDark);
+    final fg = selected ? Colors.white : (color ?? Theme.of(context).colorScheme.onSurface);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),

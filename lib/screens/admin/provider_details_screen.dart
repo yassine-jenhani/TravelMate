@@ -154,7 +154,6 @@ class _ProviderDetailsScreenState extends State<ProviderDetailsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Provider details')),
       body: StreamBuilder<UserModel?>(
         stream: _stream,
@@ -189,7 +188,7 @@ class _ProviderDetailsScreenState extends State<ProviderDetailsScreen> {
             children: [
               // ---------- Header ----------
               Material(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(20),
                 child: Padding(
                   padding: const EdgeInsets.all(20),
@@ -217,7 +216,6 @@ class _ProviderDetailsScreenState extends State<ProviderDetailsScreen> {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textDark,
                         ),
                       ),
                       const SizedBox(height: 2),

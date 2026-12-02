@@ -157,7 +157,6 @@ class _TravelerDetailsScreenState extends State<TravelerDetailsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Traveler details')),
       body: StreamBuilder<UserModel?>(
         stream: _stream,
@@ -192,7 +191,7 @@ class _TravelerDetailsScreenState extends State<TravelerDetailsScreen> {
             children: [
               // ---------- Header ----------
               Material(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(20),
                 child: Padding(
                   padding: const EdgeInsets.all(20),
@@ -220,7 +219,6 @@ class _TravelerDetailsScreenState extends State<TravelerDetailsScreen> {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textDark,
                         ),
                       ),
                       const SizedBox(height: 2),

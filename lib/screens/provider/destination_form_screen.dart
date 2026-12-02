@@ -117,7 +117,6 @@ class _DestinationFormScreenState extends State<DestinationFormScreen> {
     return PopScope(
       canPop: !_loading, // don't leave while saving
       child: Scaffold(
-        backgroundColor: AppColors.background,
         appBar: AppBar(
           title: Text(_isEdit ? 'Edit destination' : 'Add destination'),
         ),
@@ -212,7 +211,6 @@ class _DestinationFormScreenState extends State<DestinationFormScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textDark,
                     ),
                   ),
                   const SizedBox(height: 4),

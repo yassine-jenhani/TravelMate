@@ -58,7 +58,6 @@ class _ManageAdminsScreenState extends State<ManageAdminsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Manage admins')),
       drawer: const AppDrawer(),
       body: ListView(
@@ -140,7 +139,7 @@ class _AdminsTable extends StatelessWidget {
     );
 
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -194,7 +193,7 @@ class _AdminRow extends StatelessWidget {
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 // A deactivated admin is shown in grey
-                color: active ? AppColors.textDark : Colors.grey,
+                color: active ? null : Colors.grey,
               ),
             ),
           ),

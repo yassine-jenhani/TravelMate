@@ -135,7 +135,6 @@ class _DestinationDetailsScreenState extends State<DestinationDetailsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Destination')),
       body: StreamBuilder<Destination?>(
         stream: _stream,
@@ -180,7 +179,6 @@ class _DestinationDetailsScreenState extends State<DestinationDetailsScreen> {
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
                       ),
                     ),
                   ),

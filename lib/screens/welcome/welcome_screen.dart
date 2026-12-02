@@ -47,7 +47,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget build(BuildContext context) {
     final googleLoading = context.watch<AuthProvider>().isLoading;
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: Column(
         children: [
           // ---------- Image area (takes all the space above the sheet) ----------
@@ -101,8 +100,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          AppColors.background.withValues(alpha: 0),
-                          AppColors.background,
+                          Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0),
+                          Theme.of(context).scaffoldBackgroundColor,
                         ],
                       ),
                     ),
@@ -117,7 +116,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: const [
                         BoxShadow(color: Colors.black12, blurRadius: 6),
@@ -136,7 +135,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textDark,
                           ),
                         ),
                       ],
@@ -212,7 +210,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           // ---------- Bottom sheet ----------
           Container(
             width: double.infinity,
-            color: AppColors.background,
+            color: Theme.of(context).scaffoldBackgroundColor,
             padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 0),
             child: SafeArea(
               top: false,
@@ -225,7 +223,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textDark,
                     ),
                   ),
                   RichText(
@@ -239,7 +236,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         ),
                         TextSpan(
                           text: 'moments.',
-                          style: TextStyle(color: AppColors.textDark),
+                          style: TextStyle(),
                         ),
                       ],
                     ),
@@ -341,12 +338,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       label: const Text(
                         'Continue with Google',
                         style: TextStyle(
-                          color: AppColors.textDark,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        backgroundColor: Colors.white,
+                        backgroundColor: Theme.of(context).colorScheme.surface,
                         side: const BorderSide(color: Colors.black12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),

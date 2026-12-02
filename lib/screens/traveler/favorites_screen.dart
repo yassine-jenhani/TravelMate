@@ -51,7 +51,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final favorites = context.watch<FavoritesProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Favorites')),
       drawer: const AppDrawer(),
       body: _body(favorites),
@@ -149,7 +148,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(

@@ -44,7 +44,6 @@ class _ManageDestinationsScreenState extends State<ManageDestinationsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Destinations')),
       drawer: const AppDrawer(),
       body: ListView(
@@ -138,7 +137,7 @@ class _DestinationsTable extends StatelessWidget {
     );
 
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: Column(

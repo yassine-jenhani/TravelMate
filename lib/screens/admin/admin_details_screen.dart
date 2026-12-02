@@ -153,7 +153,6 @@ class _AdminDetailsScreenState extends State<AdminDetailsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Admin details')),
       body: StreamBuilder<UserModel?>(
         stream: _stream,
@@ -270,7 +269,7 @@ class _HeaderCard extends StatelessWidget {
     final accent = active ? AppColors.primary : Colors.grey;
 
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(20),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -294,7 +293,6 @@ class _HeaderCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textDark,
               ),
             ),
             const SizedBox(height: 2),
@@ -336,7 +334,7 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -389,7 +387,6 @@ class _InfoRow extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textDark,
               ),
             ),
           ),

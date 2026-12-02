@@ -26,7 +26,6 @@ class _TravelerDestinationDetailsScreenState
   late final Stream<Destination?> _stream = _service.watchOne(widget.args.id);
 
   Widget _simple(Widget body) => Scaffold(
-    backgroundColor: AppColors.background,
     appBar: AppBar(),
     body: body,
   );
@@ -59,7 +58,6 @@ class _TravelerDestinationDetailsScreenState
 
   Widget _buildPage(Destination d) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -168,7 +166,6 @@ class _TravelerDestinationDetailsScreenState
                     style: const TextStyle(
                       fontSize: 15,
                       height: 1.55,
-                      color: AppColors.textDark,
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -189,7 +186,7 @@ class _TravelerDestinationDetailsScreenState
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
@@ -215,7 +212,7 @@ class _TravelerDestinationDetailsScreenState
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Column(
@@ -284,7 +281,6 @@ class _SectionTitle extends StatelessWidget {
     style: const TextStyle(
       fontSize: 18,
       fontWeight: FontWeight.w800,
-      color: AppColors.textDark,
     ),
   );
 }
@@ -394,7 +390,7 @@ class _WeatherLoading extends StatelessWidget {
       width: double.infinity,
       height: 140,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: const Column(
@@ -422,7 +418,7 @@ class _WeatherError extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -532,7 +528,7 @@ class _WeatherContent extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Text(
@@ -555,7 +551,7 @@ class _WeatherContent extends StatelessWidget {
                     width: 82,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -566,7 +562,6 @@ class _WeatherContent extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textDark,
                           ),
                         ),
                         Icon(day.condition.icon,

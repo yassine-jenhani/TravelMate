@@ -47,7 +47,6 @@ class AdminDashboardScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Dashboard')),
       drawer: const AppDrawer(),
       body: ListView(
@@ -61,7 +60,6 @@ class AdminDashboardScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textDark,
                   ),
                 ),
               ),
@@ -111,7 +109,7 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -140,7 +138,6 @@ class _ActionCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
                       ),
                     ),
                     const SizedBox(height: 2),

@@ -137,7 +137,6 @@ class _AdminDestinationDetailsScreenState
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Destination details')),
       body: StreamBuilder<Destination?>(
         stream: _stream,
@@ -180,7 +179,6 @@ class _AdminDestinationDetailsScreenState
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textDark,
                 ),
               ),
               const SizedBox(height: 4),

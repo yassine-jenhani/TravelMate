@@ -238,7 +238,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: AppColors.background,
       builder: (_) => _FiltersSheet(
         countries: _countries(),
         budgetMax: _budgetMax(),
@@ -273,7 +272,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final results = _filtered();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Explore')),
       drawer: const AppDrawer(),
       body: CustomScrollView(
@@ -476,7 +474,7 @@ class _CategoryChip extends StatelessWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : Colors.white,
+              color: selected ? AppColors.primary : Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
                 color: selected ? AppColors.primary : Colors.black12,
@@ -486,7 +484,7 @@ class _CategoryChip extends StatelessWidget {
               label,
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : AppColors.textDark,
+                color: selected ? Colors.white : null,
               ),
             ),
           ),
@@ -569,7 +567,6 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textDark,
                     ),
                   ),
                 ),
@@ -608,7 +605,6 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textDark,
                     ),
                   ),
                 ),
@@ -641,7 +637,6 @@ class _FiltersSheetState extends State<_FiltersSheet> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textDark,
               ),
             ),
             const SizedBox(height: 8),

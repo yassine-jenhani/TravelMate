@@ -59,7 +59,6 @@ class _ManageProvidersScreenState extends State<ManageProvidersScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Destination providers')),
       drawer: const AppDrawer(),
       body: ListView(

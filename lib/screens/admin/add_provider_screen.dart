@@ -72,7 +72,6 @@ class _AddProviderScreenState extends State<AddProviderScreen> {
       // Don't leave while the account is being created
       canPop: !_loading,
       child: Scaffold(
-        backgroundColor: AppColors.background,
         appBar: AppBar(title: const Text('Add provider')),
         body: SafeArea(
           child: SingleChildScrollView(

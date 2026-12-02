@@ -62,7 +62,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final photoUrl = auth.user?.photoUrl ?? '';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
         titleSpacing: 0,
@@ -121,7 +120,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textDark,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -253,7 +251,7 @@ class _SearchBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
       child: Material(
-        color: const Color(0xFFDAEAF7),
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(28),
         child: InkWell(
           borderRadius: BorderRadius.circular(28),
@@ -351,7 +349,7 @@ class _Chip extends StatelessWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : Colors.white,
+              color: selected ? AppColors.primary : Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
                 color: selected ? AppColors.primary : Colors.black12,
@@ -361,7 +359,7 @@ class _Chip extends StatelessWidget {
               label,
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : AppColors.textDark,
+                color: selected ? Colors.white : null,
               ),
             ),
           ),
@@ -389,7 +387,6 @@ class _SectionHeader extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textDark,
               ),
             ),
           ),
