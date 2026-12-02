@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../routes/explore_args.dart';
 import '../../routes/app_routes.dart';
 import '../../routes/destination_route_args.dart';
+import 'traveler_shell.dart';
 import '../../services/destination_service.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/destination_cards.dart';
@@ -25,23 +26,21 @@ class _HomeScreenState extends State<HomeScreen> {
   late Stream<List<Destination>> _stream = _service.watchVisible();
   String? _category; // DestinationCategory.value, null = All
 
-  void _openExplore({
-    String? category,
-    bool focusSearch = false,
-    bool openFilters = false,
-  }) {
-    Navigator.pushNamed(
-      context,
-      AppRoutes.explore,
-      arguments: ExploreArgs(
-        category: category,
-        focusSearch: focusSearch,
-        openFilters: openFilters,
-      ),
+  void _openExplore({bool focusSearch = false, bool openFilters = false}) {
+    final args = ExploreArgs(
+      category: _category,
+      focusSearch: focusSearch,
+      openFilters: openFilters,
     );
+    final shell = TravelerShell.maybeOf(context);
+    if (shell != null) {
+      shell.openExplore(args);
+    } else {
+      Navigator.pushNamed(context, AppRoutes.explore, arguments: args);
+    }
   }
 
-  void _seeAll() => _openExplore(category: _category);
+  void _seeAll() => _openExplore();
 
   void _openDetails(Destination d, String section) {
     Navigator.pushNamed(

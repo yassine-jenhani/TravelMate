@@ -7,6 +7,7 @@ import '../screens/admin/admin_dashboard_screen.dart';
 import '../screens/admin/admin_destination_details_screen.dart';
 import '../screens/admin/admin_details_screen.dart';
 import '../screens/admin/manage_admins_screen.dart';
+import '../screens/traveler/traveler_shell.dart';
 import '../screens/admin/manage_destinations_screen.dart';
 import '../screens/admin/manage_providers_screen.dart';
 import '../screens/admin/manage_travelers_screen.dart';
@@ -143,7 +144,7 @@ class AppRoutes {
     profile: (_) => const ProfileScreen(),
 
     // Traveler
-    home: (_) => const HomeScreen(),
+    home: (_) => const TravelerShell(),
     explore: (_) => const ExploreScreen(),
     favorites: (_) => const FavoritesScreen(),
     destinationDetails: (context) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_colors.dart';
+import '../screens/traveler/traveler_shell.dart';
 import '../models/user_role.dart';
 import '../providers/auth_provider.dart';
 import '../routes/app_routes.dart';
@@ -54,13 +55,20 @@ const _groups = <List<_NavItem>>[
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
-  /// Top-level destinations keep the role's home screen at the bottom of the
-  /// stack, so the Back button returns to it instead of leaving the app.
+  /// Inside the traveler shell, tab items switch tab and other pages open
+  /// inside the current tab. Elsewhere, the role's home stays at the bottom
+  /// of the stack, so Back returns to it.
   void _go(BuildContext context, String route, String? current, UserRole role) {
     final navigator = Navigator.of(context);
+    final shell = TravelerShell.maybeOf(context);
     final home = AppRoutes.routeForRole(role);
 
     navigator.pop(); // close the drawer
+
+    if (shell != null && TravelerShell.isTabRoute(route)) {
+      shell.selectRoute(route);
+      return;
+    }
     if (route == current) return;
 
     if (route == home) {

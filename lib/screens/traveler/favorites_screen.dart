@@ -6,6 +6,7 @@ import '../../models/destination.dart';
 import '../../providers/favorites_provider.dart';
 import '../../routes/app_routes.dart';
 import '../../routes/destination_route_args.dart';
+import 'traveler_shell.dart';
 import '../../services/destination_service.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/destination_cards.dart';

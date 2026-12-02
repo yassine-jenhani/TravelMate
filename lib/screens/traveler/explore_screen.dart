@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
+import 'traveler_shell.dart';
 import '../../core/app_colors.dart';
 import '../../models/destination.dart';
 import '../../models/destination_category.dart';
@@ -54,6 +54,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   ExploreSort _sort = ExploreSort.newest;
 
   bool _argsRead = false;
+  TravelerShellState? _shell;
   bool _pendingOpenFilters = false;
 
   @override
@@ -65,23 +66,56 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_argsRead) return;
-    _argsRead = true;
 
-    final args = ModalRoute.of(context)?.settings.arguments;
-    if (args is ExploreArgs) {
-      _category = DestinationCategory.tryParse(args.category)?.value;
-      _pendingOpenFilters = args.openFilters;
-      if (args.focusSearch) {
+    // Arguments given when opened as a route (outside the tab shell)
+    if (!_argsRead) {
+      _argsRead = true;
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is ExploreArgs) _applyArgs(args);
+    }
+
+    // Requests sent by other tabs (Home search bar, filters, "See all")
+    final shell = TravelerShell.maybeOf(context);
+    if (!identical(shell, _shell)) {
+      _shell?.exploreRequests.removeListener(_onShellRequest);
+      _shell = shell;
+      _shell?.exploreRequests.addListener(_onShellRequest);
+      // A request may already be waiting if this tab was just opened
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onShellRequest();
+      });
+    }
+  }
+
+  void _onShellRequest() {
+    final request = _shell?.exploreRequests.value;
+    if (request == null) return;
+    _shell!.exploreRequests.value = null;
+    setState(() => _applyArgs(request));
+  }
+
+  void _applyArgs(ExploreArgs args) {
+    _category = DestinationCategory.tryParse(args.category)?.value;
+
+    if (args.openFilters) {
+      if (_all != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _searchFocus.requestFocus();
+          if (mounted) _openFilters();
         });
+      } else {
+        _pendingOpenFilters = true; // opened as soon as the data arrives
       }
+    }
+    if (args.focusSearch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocus.requestFocus();
+      });
     }
   }
 
   @override
   void dispose() {
+    _shell?.exploreRequests.removeListener(_onShellRequest);
     _sub?.cancel();
     _searchCtrl.dispose();
     _searchFocus.dispose();
@@ -265,9 +299,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
           else if (results.isEmpty)
               SliverToBoxAdapter(
                 child: _all!.isEmpty
-                    ? const MessageState(
+                    ? MessageState(
                   icon: Icons.travel_explore_outlined,
                   message: 'No destinations yet.\nCheck back soon!',
+                  actionLabel: 'Explore destinations',
+                  onAction: () => TravelerShell.go(context, AppRoutes.explore),
                 )
                     : MessageState(
                   icon: Icons.search_off_rounded,
