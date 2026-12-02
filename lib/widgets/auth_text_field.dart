@@ -36,7 +36,6 @@ class AuthTextField extends StatefulWidget {
   final int maxLines;
   final String? helperText;
 
-  /// Shared look, also used by dropdown fields.
   static InputDecoration decoration(
       BuildContext context, {
         required String label,
@@ -44,7 +43,7 @@ class AuthTextField extends StatefulWidget {
         Widget? suffixIcon,
         String? helperText,
       }) {
-    final errorColor = Theme.of(context).colorScheme.error;
+    final scheme = Theme.of(context).colorScheme;
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -58,13 +57,13 @@ class AuthTextField extends StatefulWidget {
       prefixIcon: Icon(icon, color: AppColors.primary),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: scheme.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      enabledBorder: border(Colors.black12),
-      disabledBorder: border(Colors.black12),
+      enabledBorder: border(scheme.outlineVariant),
+      disabledBorder: border(scheme.outlineVariant),
       focusedBorder: border(AppColors.primary, 1.8),
-      errorBorder: border(errorColor),
-      focusedErrorBorder: border(errorColor, 1.8),
+      errorBorder: border(scheme.error),
+      focusedErrorBorder: border(scheme.error, 1.8),
     );
   }
 

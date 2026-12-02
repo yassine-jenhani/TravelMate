@@ -8,6 +8,7 @@ import '../screens/admin/admin_destination_details_screen.dart';
 import '../screens/admin/admin_details_screen.dart';
 import '../screens/admin/manage_admins_screen.dart';
 import '../screens/traveler/traveler_shell.dart';
+import '../screens/common/settings_screen.dart';
 import '../screens/admin/manage_destinations_screen.dart';
 import '../screens/admin/manage_providers_screen.dart';
 import '../screens/admin/manage_travelers_screen.dart';
@@ -142,6 +143,7 @@ class AppRoutes {
 
     // Shared
     profile: (_) => const ProfileScreen(),
+    settings: (_) => const SettingsScreen(),
 
     // Traveler
     home: (_) => const TravelerShell(),
