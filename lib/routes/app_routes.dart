@@ -9,6 +9,7 @@ import '../screens/admin/manage_admins_screen.dart';
 import '../screens/admin/manage_providers_screen.dart';
 import '../screens/provider/destination_details_screen.dart';
 import '../screens/provider/destination_form_screen.dart';
+import '../screens/traveler/explore_screen.dart';
 import '../screens/admin/admin_destination_details_screen.dart';
 import '../screens/admin/manage_destinations_screen.dart';
 import '../screens/traveler/home_screen.dart';
@@ -175,8 +176,7 @@ class AppRoutes {
       return ProviderDetailsScreen(uid: uid);
     },
     adminTravelers: (_) => const ManageTravelersScreen(),
-    // <-- 4. Replaced placeholder
-    adminTravelerDetails: (context) { // <-- 4. Added
+    adminTravelerDetails: (context) {
       final uid = ModalRoute
           .of(context)
           ?.settings
@@ -195,13 +195,7 @@ class AppRoutes {
     },
 
     home: (_) => const HomeScreen(),
-
-    // Temporary screens (until implementation)
-    explore: (_) => const RolePlaceholderScreen(
-      title: 'Explore',
-      icon: Icons.explore_outlined,
-    ),
-
+    explore: (_) => const ExploreScreen(),
     destinationDetails: (_) => const RolePlaceholderScreen(
         title: 'Destination details',
         icon: Icons.landscape_outlined,

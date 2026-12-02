@@ -5,6 +5,7 @@ import '../../core/app_colors.dart';
 import '../../models/destination.dart';
 import '../../models/destination_category.dart';
 import '../../providers/auth_provider.dart';
+import '../../routes/explore_args.dart';
 import '../../routes/app_routes.dart';
 import '../../routes/destination_route_args.dart';
 import '../../services/destination_service.dart';
@@ -24,13 +25,30 @@ class _HomeScreenState extends State<HomeScreen> {
   late Stream<List<Destination>> _stream = _service.watchVisible();
   String? _category; // DestinationCategory.value, null = All
 
-  void _openExplore() => Navigator.pushNamed(context, AppRoutes.explore);
+  void _openExplore({
+    String? category,
+    bool focusSearch = false,
+    bool openFilters = false,
+  }) {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.explore,
+      arguments: ExploreArgs(
+        category: category,
+        focusSearch: focusSearch,
+        openFilters: openFilters,
+      ),
+    );
+  }
+
+  void _seeAll() => _openExplore(category: _category);
 
   void _openDetails(Destination d, String section) {
     Navigator.pushNamed(
       context,
       AppRoutes.destinationDetails,
       arguments: DestinationRouteArgs(
+        destination: d,
         id: d.id,
         heroTag: 'destination-$section-${d.id}',
       ),
